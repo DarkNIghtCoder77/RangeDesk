@@ -51,7 +51,7 @@ Run `python scripts/reference.py --large` for an independent 128 MiB SHA-256. Th
 cargo test --release -p rangedesk-engine --test transfers large_file_speed_comparison -- --exact --nocapture
 ```
 
-The loopback fixture adds 50 ms before responding to each request. The first configuration uses four requests with fixed 4 MiB ranges. The other two use Maximum speed with host budgets of four and 16. The sample includes probing, transfer, disk writes, integrity verification and publication. Timing is observational. The test checks length, SHA-256 and peak concurrency. The regular suite also switches to Maximum speed during an active transfer with three simultaneous 1 KiB/s caps and tests a pause and restart. The installed test starts in single-worker mode and restarts with legacy settings and saved caps.
+The loopback fixture adds 50 ms before responding to each request. For this comparison only, the server also holds the first body responses until it sees the configured number of overlapping requests or a three-second timeout. The one-byte range probe skips that wait. Timing includes the synchronization delay. The first configuration uses four requests with fixed 4 MiB ranges. The other two use Maximum speed with host budgets of four and 16. The sample includes probing, transfer, disk writes, integrity verification and publication. Timing is observational. The test checks length, SHA-256 and peak concurrency. The regular suite also switches to Maximum speed during an active transfer with three simultaneous 1 KiB/s caps and tests a pause and restart. The installed test starts in single-worker mode and restarts with legacy settings and saved caps.
 
 ### Separate progress window on Windows
 

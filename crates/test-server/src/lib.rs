@@ -7,7 +7,7 @@ use std::{
         atomic::{AtomicUsize, Ordering::SeqCst},
     },
     thread,
-    time::Duration,
+    time::{Duration, Instant},
 };
 pub const SIZE: u64 = 32 * 1024 * 1024;
 pub fn pattern(n: u64) -> u8 {
@@ -20,12 +20,19 @@ pub struct Server {
     pub version: Arc<AtomicUsize>,
     pub peak: Arc<AtomicUsize>,
     active: Arc<AtomicUsize>,
+    first_wave: usize,
 }
 impl Server {
     pub fn start() -> Self {
+        Self::start_with_first_wave(0)
+    }
+    /// Hold the first body responses until the requested concurrency is visible.
+    /// The one-byte probe must return immediately so the client can start workers.
+    pub fn start_with_first_wave(first_wave: usize) -> Self {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let s = Self {
             base: format!("http://{}", listener.local_addr().unwrap()),
+            first_wave,
             ..Default::default()
         };
         let state = s.clone();
@@ -144,7 +151,7 @@ fn serve(mut socket: TcpStream, state: Server) -> std::io::Result<()> {
     } else {
         format!("Content-Length: {}\r\n", end.saturating_sub(start))
     };
-    let _count = if end - start > 1 {
+    let body_request = if end - start > 1 {
         state
             .peak
             .fetch_max(state.active.fetch_add(1, SeqCst) + 1, SeqCst);
@@ -152,6 +159,14 @@ fn serve(mut socket: TcpStream, state: Server) -> std::io::Result<()> {
     } else {
         None
     };
+    // A fast first worker may otherwise finish before the OS schedules the last one.
+    // Bound the wait so a client regression fails the peak check instead of hanging.
+    if body_request.is_some() && state.peak.load(SeqCst) < state.first_wave {
+        let deadline = Instant::now() + Duration::from_secs(3);
+        while state.peak.load(SeqCst) < state.first_wave && Instant::now() < deadline {
+            thread::sleep(Duration::from_millis(2));
+        }
+    }
     write!(
         socket,
         "HTTP/1.1 {status}\r\nETag: {etag}\r\n{len}Connection: close\r\n\r\n"

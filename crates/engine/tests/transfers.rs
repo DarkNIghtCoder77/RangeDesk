@@ -388,7 +388,7 @@ fn progress_window_reports_actual_ranges_and_can_lift_a_running_limit() {
 fn large_file_speed_comparison() {
     const LARGE_SHA: &str = "ede6bbf0730f21c948a341c7f839a239eae47f2e4a8655982b5c07069dc2874f";
     for (maximum_speed, workers) in [(false, 4), (true, 4), (true, 16)] {
-        let server = Server::start();
+        let server = Server::start_with_first_wave(workers);
         let dir = tempfile::tempdir().unwrap();
         let engine = Engine::open(dir.path(), |_| {}).unwrap();
         engine
