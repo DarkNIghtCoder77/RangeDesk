@@ -1,0 +1,23 @@
+[package]
+name="rangedesk"
+version.workspace=true
+edition.workspace=true
+license.workspace=true
+[features]
+custom-protocol= ["tauri/custom-protocol"]
+[dependencies]
+rangedesk-protocol= {path="../../../crates/protocol"}
+tokio.workspace=true
+tauri= {version="2",features= ["tray-icon"] }
+tauri-plugin-notification="2"
+tauri-plugin-dialog="2"
+tauri-plugin-opener="2"
+tauri-plugin-single-instance="2"
+rangedesk-engine= {path="../../../crates/engine"}
+serde.workspace=true
+serde_json.workspace=true
+[build-dependencies]
+tauri-build= { version = "2", features = [] }
+[target.'cfg(windows)'.dependencies]
+winreg="0.56"
+windows-sys= {version="0.61",features= ["Win32_Foundation", "Win32_Security_Authorization", "Win32_Security", "Win32_System_DataExchange", "Win32_System_Memory"] }

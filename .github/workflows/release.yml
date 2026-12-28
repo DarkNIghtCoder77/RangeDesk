@@ -1,0 +1,31 @@
+name: Unsigned Windows packaging
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: python -B scripts/test-video-helper.py
+      - run: python -B scripts/test-discover.py
+      - run: pnpm build
+      - run: cargo test --workspace --locked
+      - run: python -m pip install --only-binary=:all: imageio-ffmpeg==0.8.2
+      - run: pnpm package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64-unsigned
+          path: artifacts/
+          if-no-files-found: error

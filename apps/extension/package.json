@@ -1,0 +1,13 @@
+{
+  "name": "extension",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc && node build.mjs",
+    "test": "tsc && node --test test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.9",
+    "@types/chrome": "^0.0.313"
+  }
+}

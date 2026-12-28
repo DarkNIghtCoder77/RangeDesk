@@ -1,0 +1,147 @@
+RangeDesk 0.1.6 Windows x64
+ea2dd262c345b62c95ac0b76da0d23181be9f581acbbcf7b8f86f20b3590600d  RangeDesk-0.1.6-windows-x64-unsigned-setup.exe
+797bc162ae4eb147420a5b56ac81965ea30f5ae7296ea7f21aba89ec5dd1b9b5  RangeDesk-0.1.6-windows-x64-portable.zip
+Chrome for Testing 145. Signed-out public player to desktop. Both tracks decoded and SHA-256 verified against three unique jobs.
+('Instagram - From the park s backcountry to the - 720p.mp4', 'instagram.fccu26-1.fna.fbcdn.net', '18615197', 'b1902de60ebbaf023d151b2197f460c869eef24923962c34a302abf2569b82b3')
+('Facebook - Nothing says First Day of Winter like - 640p.mp4', 'video.fccu26-1.fna.fbcdn.net', '4177751', '3726556fd43caf408180de5ac92f29431b43b43ae767e2d82712e5e33457a476')
+('YouTube - Spectacular Shoshone Geyser Basin - 1080p.mp4', 'rr2---sn-3xg5a5-jj0e.googlevideo.com', '52371679', '467ce8f74fa8abbe517a72c936d0a23b058daa50ca6b0f3a608dc7d5a5e77581')
+RangeDesk installed application test
+NSIS install OK
+Bundled Chrome extension and host OK
+First app process killed with 8388608 bytes durable
+After restart ["/slow.bin bytes=0-0 ", "/slow.bin bytes=8388608-12582911 \"fixture-0\"", "/slow.bin bytes=12582912-16777215 \"fixture-0\"", "/slow.bin bytes=16777216-20971519 \"fixture-0\"", "/slow.bin bytes=20971520-25165823 \"fixture-0\"", "/slow.bin bytes=25165824-29360127 \"fixture-0\"", "/slow.bin bytes=29360128-33554431 \"fixture-0\""]
+Maximum speed restored 6 parallel requests despite legacy caps of 1 KiB/s
+Resume and SHA-256 OK
+PASS uninstall preserved Downloads file and SHA-256
+
+RangeDesk 0.1.0 Windows x64
+Unsigned installer SHA-256 8049e996090152c8ea40c8d0ad8c68f84ac5b0343289253c2515a61cf10a017f
+
+Clean Windows Sandbox run
+RangeDesk installed application test
+NSIS install OK
+First app process killed with 8388608 bytes durable
+After restart ["/slow.bin bytes=0-0 ", "/slow.bin bytes=8388608-12582911 \"fixture-0\"", "/slow.bin bytes=12582912-16777215 \"fixture-0\"", "/slow.bin bytes=16777216-20971519 \"fixture-0\"", "/slow.bin bytes=20971520-25165823 \"fixture-0\"", "/slow.bin bytes=25165824-29360127 \"fixture-0\"", "/slow.bin bytes=29360128-33554431 \"fixture-0\""]
+Resume and SHA-256 OK
+PASS uninstall preserved Downloads file and SHA-256
+
+
+Desktop smoke run
+Launch 1 verified AA670D72978731485C77FFC77FF7D6A95564669F1063CF03A535D8B78A827375
+Launch 2 verified AA670D72978731485C77FFC77FF7D6A95564669F1063CF03A535D8B78A827375
+
+Windows Sandbox browser test
+Google Chrome for Testing 145.0.7632.6
+Extension callback /chrome/true
+PASS chrome one approved download
+Microsoft Edge 159.0.4402.78
+Extension callback /edge/true
+PASS edge one approved download
+Firefox Nightly 142.0.1
+Extension callback /firefox/true
+PASS firefox one approved download
+
+RangeDesk 0.1.1 Windows x64
+Unsigned installer SHA-256 dcfdb2aeaf465a1310e7dcacc6dee0d1e2a551d5b5c8a96bbd0f7f32cd9a77f5
+
+Clean Windows Sandbox run
+RangeDesk installed application test
+NSIS install OK
+First app process killed with 8388608 bytes durable
+After restart ["/slow.bin bytes=0-0 ", "/slow.bin bytes=8388608-12582911 \"fixture-0\"", "/slow.bin bytes=12582912-16777215 \"fixture-0\"", "/slow.bin bytes=16777216-20971519 \"fixture-0\"", "/slow.bin bytes=20971520-25165823 \"fixture-0\"", "/slow.bin bytes=25165824-29360127 \"fixture-0\"", "/slow.bin bytes=29360128-33554431 \"fixture-0\""]
+Resume and SHA-256 OK
+PASS uninstall preserved Downloads file and SHA-256
+
+RangeDesk 0.1.2 Windows x64
+Unsigned installer SHA-256 1268eb666d48a07b45998c901e72987ec2e4304dfd27fa5abc136cc7d100dae5
+
+Clean Windows Sandbox run
+RangeDesk installed application test
+NSIS install OK
+First app process killed with 8388608 bytes durable
+After restart ["/slow.bin bytes=0-0 ", "/slow.bin bytes=8388608-12582911 \"fixture-0\"", "/slow.bin bytes=12582912-16777215 \"fixture-0\"", "/slow.bin bytes=16777216-20971519 \"fixture-0\"", "/slow.bin bytes=20971520-25165823 \"fixture-0\"", "/slow.bin bytes=29360128-33554431 \"fixture-0\"", "/slow.bin bytes=25165824-29360127 \"fixture-0\""]
+Maximum speed restored four parallel requests despite legacy caps of 1 KiB/s
+Resume and SHA-256 OK
+PASS uninstall preserved Downloads file and SHA-256
+
+128 MiB optimized release tests on loopback with 50 ms delay per request
+Maximum speed false: 128 MiB in 624.9174ms, 32 body requests, peak 4, SHA ede6bbf0730f21c948a341c7f839a239eae47f2e4a8655982b5c07069dc2874f
+Maximum speed true: 128 MiB in 458.6415ms, 17 body requests, peak 4, SHA ede6bbf0730f21c948a341c7f839a239eae47f2e4a8655982b5c07069dc2874f
+Maximum speed false: 128 MiB in 679.9107ms, 32 body requests, peak 4, SHA ede6bbf0730f21c948a341c7f839a239eae47f2e4a8655982b5c07069dc2874f
+Maximum speed true: 128 MiB in 471.3594ms, 17 body requests, peak 4, SHA ede6bbf0730f21c948a341c7f839a239eae47f2e4a8655982b5c07069dc2874f
+Maximum speed false: 128 MiB in 635.4159ms, 32 body requests, peak 4, SHA ede6bbf0730f21c948a341c7f839a239eae47f2e4a8655982b5c07069dc2874f
+Maximum speed true: 128 MiB in 487.5567ms, 17 body requests, peak 4, SHA ede6bbf0730f21c948a341c7f839a239eae47f2e4a8655982b5c07069dc2874f
+
+RangeDesk 0.1.3 Windows x64
+Unsigned installer SHA-256 c69c6bd9c22040841577397b591e9eb1cc48bc9a30cb9f5de518728705d6e05a
+
+Clean Windows Sandbox run
+RangeDesk installed application test
+NSIS install OK
+First app process killed with 8388608 bytes durable
+After restart ["/slow.bin bytes=0-0 ", "/slow.bin bytes=8388608-12582911 \"fixture-0\"", "/slow.bin bytes=12582912-16777215 \"fixture-0\"", "/slow.bin bytes=16777216-20971519 \"fixture-0\"", "/slow.bin bytes=20971520-25165823 \"fixture-0\"", "/slow.bin bytes=29360128-33554431 \"fixture-0\"", "/slow.bin bytes=25165824-29360127 \"fixture-0\""]
+Maximum speed restored four parallel requests despite legacy caps of 1 KiB/s
+Resume and SHA-256 OK
+PASS uninstall preserved Downloads file and SHA-256
+
+Live HTTPS test in Windows debug app
+Source https://dl-cdn.alpinelinux.org/alpine/v3.22/releases/x86_64/alpine-standard-3.22.1-x86_64.iso
+SHA-256 96d1b44ea1b8a5a884f193526d92edb4676054e9fa903ad2f016441a0fe13089
+Local link HTTP 403 at 16777216 bytes durable. Replaced from the progress window.
+Completed 283115520 bytes across 67 ranges. Original generation 1 preserved. Time after refresh including verification 25.185038399999 seconds.
+Captured at 62 percent, 11.29 MiB/s, 4 active requests. Independent digest checks passed.
+
+RangeDesk 0.1.4 Windows x64
+Unsigned installer SHA-256 a72cb9a8e6bbf72092a470f706fdddb243d703c54183e155fd6a74ad40c7f9fc
+Portable ZIP SHA-256 a7b48d92842a77257cb0179c4b55634754efe8788f7f3160e736dbe5ce10afe3
+
+Independent full Alpine HTTPS downloads in the debug application
+Source https://dl-cdn.alpinelinux.org/alpine/v3.22/releases/x86_64/alpine-standard-3.22.1-x86_64.iso
+SHA-256 96d1b44ea1b8a5a884f193526d92edb4676054e9fa903ad2f016441a0fe13089
+4 connections, 283115520 bytes, 67 ranges, 26.595805 s, 10.151977 MiB/s. Captured at 63 percent, 11.25 MiB/s.
+16 connections, 283115520 bytes, 68 ranges, 26.902182 s, 10.036361 MiB/s. Captured at 47 percent, 11.33 MiB/s.
+Range coverage, RangeDesk and Python SHA-256 checks passed for each.
+
+Offline Windows Sandbox browser tests
+Chrome for Testing 145.0.7632.6 registered the desktop helper through chrome_setup.
+Extension callback /players/true
+Extension callback /chrome/true
+PASS chrome one approved download
+Edge 159.0.4402.78
+PASS edge one approved download
+Firefox 142.0.1
+PASS firefox one approved download
+
+Headless Chrome for Testing with packaged overlay and media scripts on a local-only test page
+Generated WebM files verified at 1920 x 1080 and 1280 x 720. Audio fixture was silence.
+Opened live menu, inspected screenshots of 1080p and 720p and checked audio button visibility.
+The test copy used a loopback-only content script entry instead of requesting general site permissions.
+
+Offline Windows Sandbox installer test
+RangeDesk installed application test
+NSIS install OK
+Bundled Chrome extension and host OK
+First app process killed with 8388608 bytes durable
+After restart ["/slow.bin bytes=0-0 ", "/slow.bin bytes=16777216-20971519 \"fixture-0\"", "/slow.bin bytes=12582912-16777215 \"fixture-0\"", "/slow.bin bytes=8388608-12582911 \"fixture-0\"", "/slow.bin bytes=29360128-33554431 \"fixture-0\"", "/slow.bin bytes=20971520-25165823 \"fixture-0\"", "/slow.bin bytes=25165824-29360127 \"fixture-0\""]
+Maximum speed restored 6 parallel requests despite legacy caps of 1 KiB/s
+Resume and SHA-256 OK
+PASS uninstall preserved Downloads file and SHA-256
+
+RangeDesk 0.1.5 Windows x64
+Unsigned installer SHA-256 6d56a63e1e57a7013352afa5a77e9310832857d9c27f1422007b83a0fcb165db
+Portable ZIP SHA-256 490b412ea3715bed12dc8b008c6f7ce2c07ed5ece9f2c8dc47e62984f9e5e4ba
+Chrome for Testing 145.0.7632.6. Public YouTube and Facebook player buttons opened NASA's source search. Instagram opened the owner URL page. Source checks omitted credentials. The private clip was synthetic and served only on loopback. All four desktop jobs completed via native proposals.
+Perseverance 4K 260207405 bytes 63 ranges SHA-256 b7dc57d76648f083bf536dd6067fe9426ce4ca411fa722f23c62ddb48a90d25a
+Perseverance 720p 63189086 bytes 16 ranges SHA-256 3db42b2bca35ac01cbd842c3ebce5f5e5399c5b82558a32421bdff4dd00b47b1
+Thanksgiving 1080p 107107269 bytes 26 ranges SHA-256 5850e97d2995688964c117caf7eef6ded1b0a4f151663f1bc0e17296b83014de
+Private clip 720p 330286 bytes 1 range SHA-256 771e88dd5dd6b082d9b13126eab0ded48185428c831a32d1dd7ef460ed4c545a
+The unauthenticated request returned 403. The authorized file matched the source fixture. The disk history contained no cleartext ticket.
+
+RangeDesk installed application test
+NSIS install OK
+Bundled Chrome extension and host OK
+First app process killed with 8388608 bytes durable
+After restart ["/slow.bin bytes=0-0 ", "/slow.bin bytes=16777216-20971519 \"fixture-0\"", "/slow.bin bytes=20971520-25165823 \"fixture-0\"", "/slow.bin bytes=12582912-16777215 \"fixture-0\"", "/slow.bin bytes=8388608-12582911 \"fixture-0\"", "/slow.bin bytes=25165824-29360127 \"fixture-0\"", "/slow.bin bytes=29360128-33554431 \"fixture-0\""]
+Maximum speed restored 6 parallel requests despite legacy caps of 1 KiB/s
+Resume and SHA-256 OK
+PASS uninstall preserved Downloads file and SHA-256

@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "RangeDesk",
+  "version": "0.1.11",
+  "host_permissions": [
+    "https://images-api.nasa.gov/*",
+    "https://images-assets.nasa.gov/*"
+  ],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzzD6CZpFPqQSQ9ENOATpR8JDQlgbNfjIX6Rhc0/H/Q1AVnOHAkuuLsHDp5AkPkHQ+yMZerx7IRJnElldReFm61ggmrSWBwy7wQS2QzvyKh/U9n6w+C98wuWUnFqRikvtedtaCWzqlafgrU6hayNVDPJslr484nrTbVo1CuS3DB3WIMmKeRORRUsm/Ys5TiQo3n8ED64Rmij3r3+4qfHBsaNNdNhy4Zkp1A1aKcRW2vixRjxhD4c6HSikOPCt9kQ0udbqJ8WwLhxF1fccfONaGnsv9RCNmTBfZUcF7Tu5UyLJBPiQnr7hJrHaCs6r1fF7o7WX44oNLfNcFO5mIU2eIQIDAQAB",
+  "content_scripts": [
+    {
+      "matches": ["https://*/*", "http://*/*"],
+      "js": ["media.js", "overlay.js", "links.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "description": "Choose available video qualities, audio and direct links for review in RangeDesk.",
+  "permissions": [
+    "storage",
+    "downloads",
+    "activeTab",
+    "scripting",
+    "contextMenus",
+    "nativeMessaging",
+    "notifications"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "icons": {
+    "128": "icon.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}

@@ -1,0 +1,329 @@
+.loading-transfer {
+  padding: 28px;
+  color: var(--muted);
+}
+.transfer-window {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100vh;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+.transfer-tabs,
+.transfer-name,
+.transfer-actions,
+.transfer-bar,
+.connections summary,
+.transfer-window h3,
+.transfer-window dd,
+.transfer-window .choice {
+  display: flex;
+  align-items: center;
+}
+.transfer-window .transfer-tabs {
+  gap: 26px;
+  margin: 0 22px;
+  border-bottom: 1px solid var(--line);
+}
+.transfer-tabs button {
+  position: relative;
+  border-radius: 0;
+  border: 0;
+  padding: 12px 3px 13px;
+  font-weight: 500;
+  line-height: 20px;
+}
+.transfer-tabs button[aria-selected="true"] {
+  font-weight: 650;
+}
+.transfer-tabs button[aria-selected="true"]:after {
+  content: "";
+  position: absolute;
+  bottom: 1px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 4px;
+  background: var(--blue);
+}
+#transfer-panel {
+  padding: 18px 25px;
+  overflow: auto;
+}
+.transfer-name {
+  gap: 13px;
+}
+.transfer-name > svg {
+  width: 41px;
+  height: 41px;
+  stroke-width: 1.6;
+  color: var(--blue);
+}
+.transfer-name > div {
+  min-width: 0;
+  flex: 1;
+}
+.transfer-name h1,
+.transfer-name span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  display: block;
+}
+.transfer-name h1 {
+  font-size: 20px;
+  line-height: 1.3;
+  letter-spacing: -0.25px;
+  margin: 0 0 2px;
+  font-weight: 700;
+}
+.transfer-name span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.transfer-state {
+  color: var(--blue);
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-weight: 600;
+}
+.transfer-state:before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background: currentColor;
+  border-radius: 50%;
+}
+.transfer-state.completed,
+.transfer-stats svg {
+  color: #179153;
+}
+.transfer-state.failed,
+.transfer-state.needs_action {
+  color: var(--bad);
+}
+.transfer-state.paused,
+.transfer-state.canceled {
+  color: var(--muted);
+}
+.transfer-bar {
+  margin: 17px 0 19px;
+  gap: 17px;
+}
+.transfer-bar progress {
+  height: 16px;
+  flex: 1;
+  border-radius: 6px;
+}
+.transfer-bar progress::-webkit-progress-value {
+  border-radius: 5px;
+}
+.transfer-bar b {
+  font-size: 19px;
+  min-width: 40px;
+  text-align: right;
+}
+.transfer-stats {
+  display: grid;
+  grid-template-columns: auto 1.6fr auto 1fr;
+  gap: 10px 20px;
+  margin: 0 0 18px;
+}
+.transfer-stats dt {
+  font-weight: 600;
+}
+.transfer-stats dd {
+  margin: 0;
+  gap: 6px;
+}
+.transfer-stats svg {
+  stroke-width: 2.5;
+  width: 17px;
+  height: 17px;
+}
+.connections,
+.limit-form,
+.completion {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.transfer-window .connections summary {
+  font-size: 16px;
+  font-weight: 650;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 1px 0 3px;
+}
+.connections summary::-webkit-details-marker {
+  display: none;
+}
+.connections:not([open]) summary svg {
+  transform: rotate(-90deg);
+}
+.connections summary span:last-child {
+  font-size: 14px;
+  font-weight: 400;
+}
+.range-map {
+  background: var(--line);
+  margin: 11px 0 15px;
+  position: relative;
+  overflow: hidden;
+  height: 14px;
+  border-radius: 3px;
+}
+.range-map span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  box-shadow: inset -1px 0 #ffffff42;
+}
+.range-map .saved {
+  background: #134cee;
+}
+.range-map .incoming {
+  background: #5595ff;
+}
+.connections table {
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.connections th,
+.connections td {
+  height: 30px;
+  padding: 0 8px;
+  min-width: 0;
+  width: auto;
+  color: inherit;
+  position: static;
+}
+.connections :is(th, td):nth-child(1) {
+  width: 18%;
+}
+.connections :is(th, td):nth-child(2) {
+  width: 40%;
+}
+.connections progress {
+  vertical-align: middle;
+  width: 93%;
+  height: 10px;
+  border-radius: 4px;
+}
+.connections progress::-webkit-progress-value {
+  border-radius: 3px;
+}
+.transfer-note {
+  padding: 16px 0;
+  color: var(--muted);
+}
+.transfer-window h3 {
+  justify-content: start;
+  text-transform: none;
+  gap: 8px;
+  font-size: 16px;
+  letter-spacing: 0;
+  margin: 4px 0 16px;
+}
+.transfer-window h4 {
+  margin: 16px 0 3px;
+}
+.transfer-window .path,
+.transfer-window .hash {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.transfer-window .hash {
+  font:
+    12px Consolas,
+    monospace;
+}
+.transfer-window .choice {
+  cursor: pointer;
+  font-weight: 400;
+  gap: 8px;
+  margin: 0;
+}
+.transfer-window .choice input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #134cee;
+}
+.limit-form label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+.limit-form input {
+  font-weight: 400;
+  max-width: 225px;
+}
+.transfer-window .error {
+  margin: 8px 0;
+}
+.transfer-actions {
+  background: var(--side);
+  border-top: 1px solid var(--line);
+  padding: 13px 20px;
+  gap: 10px;
+}
+.transfer-actions button {
+  min-width: 90px;
+  padding: 7px 17px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.transfer-actions button.primary {
+  min-width: 112px;
+}
+.transfer-actions button svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.5;
+}
+@media (max-width: 630px) {
+  .transfer-stats {
+    gap: 8px 12px;
+    font-size: 13px;
+  }
+  .transfer-actions {
+    gap: 6px;
+    padding: 12px;
+    font-size: 13px;
+  }
+  .transfer-actions button,
+  .transfer-actions button.primary {
+    min-width: 68px;
+    padding: 7px 13px;
+  }
+  #transfer-panel {
+    padding: 16px;
+  }
+}
+.channel-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(8, 29px);
+  grid-auto-flow: column;
+  column-gap: 28px;
+  font-size: 13px;
+}
+.channel-grid > div {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 20px minmax(0, 1fr) 94px;
+  border-bottom: 1px solid var(--line);
+  gap: 7px;
+}
+.channel-grid > div > span:first-child {
+  color: var(--muted);
+}
+.channel-grid > div > span:last-child {
+  text-align: right;
+}
+.channel-grid > div > progress {
+  width: 100%;
+  min-width: 0;
+}

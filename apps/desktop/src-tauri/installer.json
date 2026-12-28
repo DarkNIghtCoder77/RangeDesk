@@ -1,0 +1,10 @@
+{
+  "bundle": {
+    "resources": {
+      "../../../.tools/video-helper/": "video-helper/",
+      "../../../.tools/package-host/rangedesk-host.exe": "rangedesk-host.exe",
+      "../../../.tools/package-host/Chrome-setup.html": "Chrome-setup.html",
+      "../../extension/dist/chrome/": "chrome-extension/"
+    }
+  }
+}

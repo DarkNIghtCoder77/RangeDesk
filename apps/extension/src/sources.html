@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Video sources · RangeDesk</title>
+    <link rel="stylesheet" href="sources.css" />
+  </head>
+  <body>
+    <header>
+      <div>
+        <img src="icon.png" width="29" height="29" alt="" />RangeDesk
+        <span>Video sources</span>
+      </div>
+    </header>
+    <main>
+      <small id="origin">RANGEDESK</small>
+      <h1>Choose a video file</h1>
+      <p id="intro">
+        Use a direct link from the owner or find a public copy. RangeDesk will
+        ask you to review it before downloading.
+      </p>
+      <div class="tabs">
+        <button id="direct" aria-pressed="true">Owner links</button>
+        <button id="public" aria-pressed="false">NASA public library</button>
+      </div>
+      <section id="manual">
+        <h2>Authorized video links</h2>
+        <p>
+          Paste a direct video URL or a temporary download link the owner issued
+          to you. For multiple qualities, use one link per line.
+        </p>
+        <form id="byUrl">
+          <textarea
+            id="urls"
+            aria-label="Authorized video links"
+            autocomplete="off"
+            spellcheck="false"
+            required
+            placeholder="https://example.org/download/video.mp4"
+            rows="3"
+          ></textarea>
+          <button class="primary">Check files</button>
+        </form>
+        <p class="hint">
+          No browser cookies or account credentials are shared. Private watch
+          pages and protected streams cannot be imported. Keep temporary links
+          private.
+        </p>
+      </section>
+      <section id="library" hidden>
+        <h2>Search NASA’s public videos</h2>
+        <p>
+          Check the title, date and duration before choosing a copy. Only the
+          words in this box are sent to NASA when you search.
+        </p>
+        <form id="byTitle">
+          <input
+            id="keywords"
+            aria-label="NASA video search"
+            maxlength="110"
+            required
+            placeholder="Search by title or topic"
+            autocomplete="off"
+          />
+          <button class="primary">Search NASA</button>
+        </form>
+        <div id="results"></div>
+      </section>
+      <p id="notice" role="status"></p>
+      <section id="selectFile" hidden>
+        <small id="provider"></small>
+        <h2 id="name"></h2>
+        <p id="details"></p>
+        <h3>Available quality</h3>
+        <div id="quality" role="group" aria-label="Available quality"></div>
+        <div class="actions">
+          <span id="size"></span
+          ><button id="submit" class="primary">Send to RangeDesk</button>
+        </div>
+      </section>
+      <p id="receipt" role="status"></p>
+    </main>
+    <script src="sources.js"></script>
+  </body>
+</html>

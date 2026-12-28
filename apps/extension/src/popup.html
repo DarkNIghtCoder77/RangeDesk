@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>RangeDesk</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <img width="28" height="28" src="icon.png" alt="" /><strong
+        >RangeDesk</strong
+      ><button id="refresh" title="Rescan tab">↻ Rescan</button>
+    </header>
+    <nav>
+      <button id="media" aria-pressed="true">Media</button
+      ><button id="links" aria-pressed="false">Page links</button>
+    </nav>
+    <p id="status" role="status">Looking for media…</p>
+    <main></main>
+    <button id="send" class="primary" hidden>Review selected links</button>
+    <button id="sources">Video sources</button>
+    <footer>
+      <label
+        ><input type="checkbox" id="buttons" disabled /> Show download buttons
+        on websites</label
+      >
+      <label
+        ><input type="checkbox" id="capture" disabled /> Open download links in
+        RangeDesk</label
+      >
+      <small id="capture-hint" hidden
+        >Includes buttons and redirects. Hold Ctrl while clicking to use the
+        browser.</small
+      >
+      <small id="hint"
+        >On by default on allowed sites. Only selected files are sent.</small
+      >
+    </footer>
+    <script src="media.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

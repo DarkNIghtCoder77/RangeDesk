@@ -1,0 +1,1 @@
+{"compilerOptions":{"strict":true,"target":"ES2022","lib":["ES2022","DOM","DOM.Iterable"],"module":"none","outDir":"dist/js","types":["chrome"],"skipLibCheck":true},"include":["src/*.ts"]}

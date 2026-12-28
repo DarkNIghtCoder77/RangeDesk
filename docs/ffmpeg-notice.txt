@@ -1,0 +1,12 @@
+This package includes a separate, unmodified FFmpeg executable.
+FFmpeg 9.0.2 essentials build by Gyan, copyright 2000–2026 the FFmpeg developers.
+This standalone executable is licensed under GNU GPL version 3 or later.
+See FFmpeg-GPL-3.0.txt. It is provided without warranty.
+
+Windows binary from imageio-ffmpeg 0.8.2, SHA-256
+3256173f3f8bffd7df12227c68adf68025edb1832273a9530688a7bb1ed8edec
+https://pypi.org/project/imageio-ffmpeg/0.8.2/
+Build information and source links
+https://www.gyan.dev/ffmpeg/builds/
+https://ffmpeg.org/download.html
+Run ffmpeg.exe -buildconf to inspect the configuration.

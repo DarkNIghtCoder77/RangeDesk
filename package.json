@@ -1,0 +1,13 @@
+{
+  "name": "rangedesk",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --filter desktop tauri dev",
+    "test": "pnpm -r test",
+    "build": "pnpm -r build",
+    "package": "python scripts/stage-video.py && cargo build --release -p rangedesk-host -p fixture && pnpm build && node scripts/stage-chrome.mjs && pnpm --filter desktop tauri build --bundles nsis --config src-tauri/installer.json && node scripts/package.mjs"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
+}
