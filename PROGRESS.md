@@ -1,5 +1,7 @@
 # Verification log
 
+Each entry records what was tested in that version. Read the [current test report](docs/verification.md) for the latest browser behavior, and see [GitHub Actions](https://github.com/DarkNIghtCoder77/RangeDesk/actions/workflows/ci.yml) for hosted check results.
+
 ## 0.1.11 · Scripted downloads, redirects and MP3 playback
 
 [Windows and Chrome results](docs/verification.md) include the two publisher downloads, a generated file, a redirected export, and three signed-out audio checks. Browser-only files keep their original browser transfer. Real sites can change their links, login requirements and formats.
@@ -81,7 +83,9 @@ The 30 Rust tests, 26 desktop and extension tests and four offline helper tests 
 | NASA Johnson’s spacewalk reel on Instagram | No direct download identified | Reel unavailable |
 | Owner link form opened from Instagram | Separate local file with a temporary access ticket | 1280 × 720, 4 s. Without the ticket, the server returned HTTP 403 |
 
-The other Facebook Roman telescope clip did not have a verified matching copy. The tests do not establish direct access to platform streams or private watch pages. Each successful download matched its recorded SHA-256 and decoded at the beginning, middle and end. Screenshots show the desktop reopening the actual isolated transfer history. A failed first handoff exposed a rejected extension fragment. A regression test now checks the exact source tab path with an optional fragment. Passed 29 Rust tests, 14 desktop UI tests, ten extension tests, Clippy, two launches, a native host check, packaging and a clean install, recovery and uninstall in Windows Sandbox. [Reproduce the live check](docs/test-plan.md#optional-live-video-test-on-windows).
+The other Facebook Roman telescope clip did not have a verified matching copy. The tests do not establish direct access to platform streams or private watch pages. Each successful download matched its recorded SHA-256 and decoded at the beginning, middle and end. Screenshots show the desktop reopening the actual isolated transfer history. A failed first handoff exposed a rejected extension fragment. A regression test now checks the exact source tab path with an optional fragment. Passed 29 Rust tests, 14 desktop UI tests, ten extension tests, Clippy, two launches, a native host check, packaging and a clean install, recovery and uninstall in Windows Sandbox. [Reproduce the live check](docs/test-plan.md#archived-015-catalog-test).
+
+<a id="connection-comparison"></a>
 
 ## 0.1.4 · 16 connections and Chrome player controls
 
@@ -159,7 +163,7 @@ Chrome reported a network service restart before the successful callback. Edge r
 
 Passed the x64 NSIS install, recovery and uninstall check in a clean offline Windows Sandbox. The first test exposed an unavailable WebView2 version in the guest registry. A runtime installer repair was unsuccessful. The app now checks for the existing runtime in Program Files when registration is stale. Two subsequent fresh guests passed without installing an extra runtime. The final installed executable transferred the first 8 MiB of a seeded job, was killed, validated the resource, fetched only missing intervals and matched the independent SHA-256. Silent uninstall removed the application and the downloaded file retained its original hash. See [the Windows test record](docs/verification-windows.txt).
 
-Desktop layout and Add download were inspected on Windows. The final Rust suite reported 21 passed. Two React tests and one extension test passed. The frozen install, pnpm dev smoke, web build, formatting, strict Clippy, debug desktop smoke, native messaging smoke and pnpm package passed. CI definitions are included but have not run on hosted runners. The builds are unsigned and local. Nothing was published.
+Desktop layout and Add download were inspected on Windows. The final Rust suite reported 21 passed. Two React tests and one extension test passed. The frozen install, pnpm dev smoke, web build, formatting, strict Clippy, debug desktop smoke, native messaging smoke and pnpm package passed. The original phase 6 checks ran locally on unsigned builds. The public repository and hosted checks followed in 0.1.11.
 
 ## Next acceptance check
 
@@ -170,4 +174,4 @@ Manually select a link through each browser's context menu and picker, decline o
 - Windows x64 is the tested target. Linux and macOS are experimental. Native messaging currently requires Windows. Full screen-reader, elevated scaling, Explorer, picker, tray and notification checks are outstanding.
 - Real HTTPS was verified separately by downloading the 502,941-byte RFC 9110 text with RangeDesk and curl. Both returned SHA-256 21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a. Broad testing against public file providers and actual disk exhaustion remain outstanding. Fault tests use injected write and database errors.
 - Resume requires matching size and strong ETag. Changed effective URLs require an explicit refresh with a pinned checksum or a successful comparison of saved intervals. Incomplete intervals are downloaded again. A grouped request can include four base intervals. Per-host budgets use the submitted hostname. Queue timing uses the OS time zone. Queue rate limits are chosen at dispatch. Per-file limits can change during a transfer.
-- History and storage are in the engine crate. This is a development version. Distribution signing, external security and license review, hosted CI and browser store publication have not been performed.
+- History and storage are in the engine crate. This is a development version. The builds are unsigned. External security and license reviews and browser store publication are still pending.

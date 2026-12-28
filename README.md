@@ -55,7 +55,7 @@ RangeDesk brings resumable HTTP downloads, batch queues and browser integration 
   </tr>
 </table>
 
-[See test details and playback measurements](docs/verification.md) · [Compare four and sixteen connections](PROGRESS.md)
+[See test details and playback measurements](docs/verification.md) · [Compare four and sixteen connections](PROGRESS.md#connection-comparison)
 
 ## Browser integration and privacy
 

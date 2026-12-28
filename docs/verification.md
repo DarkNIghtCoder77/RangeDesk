@@ -1,6 +1,6 @@
 # RangeDesk 0.1.11 verification
 
-The desktop and Chrome extension ran in disposable Windows Sandbox sessions with a fresh browser profile. All screenshots below show the running software. Results describe these samples and can change as websites update their players, redirects and permissions.
+The live tests ran in Windows Sandbox with a fresh browser profile, except for the installed-app check on GitHub. All screenshots below show the running software. Results describe these samples and can change as websites update their players, redirects and permissions.
 
 ## Website buttons in Chrome
 
@@ -8,6 +8,7 @@ The desktop and Chrome extension ran in disposable Windows Sandbox sessions with
 | --- | --- | --- |
 | [Sublime Text](https://www.sublimetext.com/download) | The portable Windows button led to a page that started a ZIP download through JavaScript. | RangeDesk completed 28,153,947 bytes. An independent read matched its SHA-256 and byte count. Chrome discarded the original attempt. |
 | [Firefox](https://www.firefox.com/en-US/) | The website started an installer request and the download server issued two HTTP 302 redirects. | The popup showed Firefox Installer.exe and 495.89 KiB. Cancel stopped the transfer. The installer was never run. |
+| [GitHub](https://github.com/DarkNIghtCoder77/RangeDesk) | Clicking **Code → Download ZIP** in a regular Chrome profile opened the installed RangeDesk 0.1.11 app. | The dialog showed RangeDesk-main.zip and **Size unknown**. Cancel closed the dialog without saving a copy. |
 | Delayed local export | A script requested an endpoint that redirected to a binary attachment. | RangeDesk used the server filename and saved exactly 8,192 expected bytes. |
 | In-tab export | The page created a temporary blob with no public file URL. | Start let Chrome save the expected text. Cancel discarded a second export. |
 
