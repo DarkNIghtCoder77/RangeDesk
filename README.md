@@ -10,6 +10,16 @@
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-08785a"></a>
 </p>
 <p align="center">
+  <a href="https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.11/RangeDesk-0.1.11-windows-x64-unsigned-setup.exe"><img width="236" height="62" src="docs/downloads/windows.svg" alt="Download the Windows x64 installer, 46.0 MiB"></a>
+  <a href="https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.11/RangeDesk-0.1.11-windows-x64-portable.zip"><img width="236" height="62" src="docs/downloads/portable.svg" alt="Download the portable Windows x64 ZIP, 61.0 MiB"></a>
+  <a href="https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.11/RangeDesk-0.1.11-chrome-extension.zip"><img width="236" height="62" src="docs/downloads/chrome.svg" alt="Download the Chrome extension ZIP, 27.4 KiB"></a>
+</p>
+<p align="center">
+  <strong>v0.1.11</strong> · Windows 10/11 x64 · Unsigned builds ·
+  <a href="https://github.com/DarkNIghtCoder77/RangeDesk/releases/tag/v0.1.11">Release notes</a> ·
+  <a href="https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.11/SHA256SUMS.txt">SHA-256 checksums</a>
+</p>
+<p align="center">
   <a href="#get-started">Get started</a> ·
   <a href="docs/browser-setup.md">Connect Chrome</a> ·
   <a href="docs/using-rangedesk.md">User guide</a> ·
@@ -26,10 +36,13 @@ RangeDesk brings resumable HTTP downloads, batch queues and browser integration 
 
 ## Get started
 
-1. **Build the app** using the [Windows build guide](docs/build.md). Version 0.1.11 is a development build. The repository contains source code. Running `pnpm package` produces an unsigned Windows installer and a portable ZIP.
-2. **Start a download.** Copy a file link, press **Ctrl+N** and check the destination. Press **Enter** to start. Multiple links open Batch Add.
-3. **Connect Chrome** if you want website buttons and video controls. Select **Add to Chrome** in RangeDesk, then follow the [illustrated setup steps](docs/browser-setup.md#chrome). Refresh previously opened tabs.
-4. **Double-click a download** to see the live transfer rate, remaining time, active connections and saved ranges. Closing this window leaves the transfer running.
+**Most Windows users** should download the [Windows installer](https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.11/RangeDesk-0.1.11-windows-x64-unsigned-setup.exe), run it and open RangeDesk. The app includes the Chrome extension and its setup guide.
+
+- **Portable edition** — [Download the ZIP](https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.11/RangeDesk-0.1.11-windows-x64-portable.zip), extract it to a permanent folder and open `rangedesk.exe`. Keep the other files alongside it.
+- **Chrome** — Choose **Add to Chrome** in RangeDesk. In `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select the folder RangeDesk copied. [Follow the illustrated steps](docs/browser-setup.md#chrome). If you need a [separate extension ZIP](https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.11/RangeDesk-0.1.11-chrome-extension.zip), extract it first and select the folder containing `manifest.json`. The desktop app is required.
+- **First download** — Copy a file link, press **Ctrl+N**, check the destination and press **Enter**. Double-click a download to see speed, remaining time and active connections.
+
+The Windows builds are unsigned, so Windows may warn about an unknown publisher. [Compare the file’s SHA-256](docs/downloads/README.md#verify-a-download) with the published checksum before running it. See [installation and troubleshooting](docs/downloads/README.md) or [build from source](docs/build.md).
 
 ## What you can do
 

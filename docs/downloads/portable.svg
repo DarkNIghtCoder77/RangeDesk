@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="236" height="62" viewBox="0 0 236 62" role="img" aria-labelledby="title">
+  <title id="title">Download Portable ZIP · x64 · 61.0 MiB</title>
+  <defs>
+    <linearGradient id="bg" x2="100%" y2="100%">
+      <stop stop-color="#243a59"/>
+      <stop offset="1" stop-color="#15263e"/>
+    </linearGradient>
+  </defs>
+  <rect x=".5" y=".5" width="235" height="61" rx="11" fill="url(#bg)" stroke="#8ca0bb" stroke-opacity=".35"/>
+  <g transform="translate(15 17.5)"><g fill="none" stroke="white" stroke-width="1.9" stroke-linejoin="round"><rect x="2" y="4" width="23" height="20" rx="3"/><path d="M2 10h23M13.5 10v5"/><rect x="11.5" y="15" width="4" height="5" rx="1"/></g></g>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <text x="55" y="27" font-size="15.5" font-weight="bold" fill="white">Portable ZIP</text>
+    <text x="55" y="45" font-size="12.5" fill="#dae9ff">x64 · 61.0 MiB</text>
+  </g>
+  <path d="M211 22v12m-5-5 5 5 5-5m-12 7v3h14v-3" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
