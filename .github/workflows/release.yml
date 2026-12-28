@@ -22,7 +22,7 @@ jobs:
       - run: python -B scripts/test-discover.py
       - run: pnpm build
       - run: cargo test --workspace --locked
-      - run: python -m pip install --only-binary=:all: imageio-ffmpeg==0.8.2
+      - run: 'python -m pip install --only-binary=:all: imageio-ffmpeg==0.8.2'
       - run: pnpm package
       - uses: actions/upload-artifact@v4
         with:

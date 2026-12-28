@@ -31,6 +31,8 @@ The Facebook recording was noticeably quieter. The Windows player was muted duri
 
 ## Recovery and automated checks
 
+Separate clean-profile tests sent one approved download from each of Chrome, Edge and Firefox to the desktop. Chrome also displayed the player controls. The scripted button and redirect tests above ran in Chrome.
+
 The installer test interrupted an active download after 8 MiB had been saved. On restart the app requested the missing ranges and verified the completed SHA-256. Uninstalling preserved the downloaded test file in the isolated guest.
 
 Local checks passed 26 desktop tests, 18 extension tests, 37 Rust tests and 10 Python tests. The [test plan](test-plan.md) lists the commands and environment. [Previous results](../PROGRESS.md) cover batch discovery, 4K video and connection limits.
