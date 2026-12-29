@@ -2,6 +2,33 @@
 
 The live tests ran in Windows Sandbox with a fresh browser profile, except for the installed-app check on GitHub. All screenshots below show the running software. Results describe these samples and can change as websites update their players, redirects and permissions.
 
+## Windows Sandbox results
+
+**Both Windows editions passed.** Each test used a fresh, offline Windows Sandbox with an empty RangeDesk queue and a new Chrome for Testing 145 profile. The installer, portable ZIP and standalone Chrome extension came from the [public v0.1.11 release](https://github.com/DarkNIghtCoder77/RangeDesk/releases/tag/v0.1.11). All three files matched the [published SHA-256 checksums](https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.11/SHA256SUMS.txt).
+
+| Edition | First launch | Extension loaded in Chrome | Result |
+| --- | --- | --- | --- |
+| Windows installer | Finished the setup wizard and opened 0.1.11 | Bundled extension folder | [One completed file](screenshots/v0.1.11/installer-complete.png) |
+| Portable ZIP | Extracted the ZIP and ran `rangedesk.exe` without installing | Separate extension ZIP, extracted first | [One completed file](screenshots/v0.1.11/portable-complete.png) |
+
+| Installer setup | Portable first launch |
+| --- | --- |
+| [![Setup wizard confirming that RangeDesk is installed](screenshots/v0.1.11/installer-setup.png)](screenshots/v0.1.11/installer-setup.png) | [![Portable RangeDesk with an empty queue on first launch](screenshots/v0.1.11/portable-launch.png)](screenshots/v0.1.11/portable-launch.png) |
+
+### How the Chrome test worked
+
+1. **Add to Chrome** registered the native helper for the edition under test. Chrome’s **Developer mode → Load unpacked** dialog loaded the extension. All 12 files in the separate ZIP matched the files bundled with each edition.
+2. A JavaScript button on a local page triggered an HTTP 302 redirect. The extension opened **Add download** with the final file name and size. Selecting **Start** sent the transfer to RangeDesk.
+3. Each edition saved one 67,108,864-byte file. The server recorded 16 requests for 4 MiB each, covering the entire file without gaps or overlaps. Both saved files matched the independently calculated SHA-256.
+
+| Extension enabled in Chrome | Download confirmation |
+| --- | --- |
+| [![Chrome showing RangeDesk 0.1.11 enabled after Load unpacked](screenshots/v0.1.11/chrome-extension.png)](screenshots/v0.1.11/chrome-extension.png) | [![Add download showing the portable test file and its 64 MiB size](screenshots/v0.1.11/download-prompt.png)](screenshots/v0.1.11/download-prompt.png) |
+
+The range count describes the requests for this sample. It does not measure peak concurrency or internet speed. Both test files were deleted and the disposable Windows environments were closed.
+
+[View the results and hashes in JSON](sandbox-v0.1.11.json) · [Install RangeDesk](downloads/README.md) · [Connect Chrome](browser-setup.md#chrome)
+
 ## Website buttons in Chrome
 
 | Website or case | What happened | Check |

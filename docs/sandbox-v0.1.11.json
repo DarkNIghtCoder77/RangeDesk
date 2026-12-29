@@ -1,0 +1,45 @@
+{
+  "version": "0.1.11",
+  "environment": "Windows Sandbox, offline, fresh profile per edition",
+  "browser": "Chrome for Testing 145",
+  "source": "https://github.com/DarkNIghtCoder77/RangeDesk/releases/tag/v0.1.11",
+  "assets_sha256": {
+    "RangeDesk-0.1.11-windows-x64-unsigned-setup.exe": "6739089d5ea4666b1774aa8aee98e11e91b217b2f483e990b645fe427027233d",
+    "RangeDesk-0.1.11-windows-x64-portable.zip": "3ed481d69173bcb0188b8e0c9ec75e01437ebcd9703fcd869b6b1e8367c54a61",
+    "RangeDesk-0.1.11-chrome-extension.zip": "e7f713e42d582c1c63de9484185ccea8228510af26b52367fcc1ac9ced130a26"
+  },
+  "sample": {
+    "bytes": 67108864,
+    "expected_sha256": "427d9118bb7eb64c598ab0cd09428d3de884470d88650dc3139ee496d8c9497f"
+  },
+  "results": {
+    "installer": {
+      "asset": "RangeDesk-0.1.11-windows-x64-unsigned-setup.exe",
+      "extension": "bundled",
+      "extension_files_matched": 12,
+      "load_method": "Load unpacked",
+      "extension_enabled": true,
+      "http_302_redirects": 1,
+      "status": "completed",
+      "body_range_requests": 16,
+      "range_size_bytes": 4194304,
+      "saved_bytes": 67108864,
+      "saved_sha256": "427d9118bb7eb64c598ab0cd09428d3de884470d88650dc3139ee496d8c9497f",
+      "test_file_deleted": true
+    },
+    "portable": {
+      "asset": "RangeDesk-0.1.11-windows-x64-portable.zip",
+      "extension": "standalone ZIP",
+      "extension_files_matched": 12,
+      "load_method": "Load unpacked",
+      "extension_enabled": true,
+      "http_302_redirects": 1,
+      "status": "completed",
+      "body_range_requests": 16,
+      "range_size_bytes": 4194304,
+      "saved_bytes": 67108864,
+      "saved_sha256": "427d9118bb7eb64c598ab0cd09428d3de884470d88650dc3139ee496d8c9497f",
+      "test_file_deleted": true
+    }
+  }
+}

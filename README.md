@@ -17,7 +17,8 @@
 <p align="center">
   <strong>v0.1.11</strong> · Windows 10/11 x64 · Unsigned builds ·
   <a href="https://github.com/DarkNIghtCoder77/RangeDesk/releases/tag/v0.1.11">Release notes</a> ·
-  <a href="https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.11/SHA256SUMS.txt">SHA-256 checksums</a>
+  <a href="https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.11/SHA256SUMS.txt">SHA-256 checksums</a> ·
+  <a href="docs/verification.md#windows-sandbox-results">Windows Sandbox results</a>
 </p>
 <p align="center">
   <a href="#get-started">Get started</a> ·
@@ -43,6 +44,19 @@ RangeDesk brings resumable HTTP downloads, batch queues and browser integration 
 - **First download** — Copy a file link, press **Ctrl+N**, check the destination and press **Enter**. Double-click a download to see speed, remaining time and active connections.
 
 The Windows builds are unsigned, so Windows may warn about an unknown publisher. [Compare the file’s SHA-256](docs/downloads/README.md#verify-a-download) with the published checksum before running it. See [installation and troubleshooting](docs/downloads/README.md) or [build from source](docs/build.md).
+
+<details>
+<summary><strong>Verified on Windows</strong> · See the installer and portable edition complete their first downloads</summary>
+
+Both editions passed in separate Windows Sandbox sessions. Chrome for Testing 145 opened the RangeDesk confirmation window after a JavaScript button triggered a redirect. Each edition saved one 64 MiB file with the expected SHA-256.
+
+| Windows installer | Portable ZIP |
+| --- | --- |
+| [![Installed RangeDesk with one completed 64 MiB download](docs/screenshots/v0.1.11/installer-complete.png)](docs/screenshots/v0.1.11/installer-complete.png) | [![Portable RangeDesk with one completed 64 MiB download](docs/screenshots/v0.1.11/portable-complete.png)](docs/screenshots/v0.1.11/portable-complete.png) |
+
+[See the setup, Chrome extension and download prompt](docs/verification.md#windows-sandbox-results) · [View test results and hashes](docs/sandbox-v0.1.11.json)
+
+</details>
 
 ## What you can do
 

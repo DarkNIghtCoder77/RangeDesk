@@ -4,6 +4,8 @@ Each entry records what was tested in that version. Read the [current test repor
 
 ## 0.1.11 · Scripted downloads, redirects and MP3 playback
 
+The [release checks](docs/verification.md#windows-sandbox-results) covered both desktop editions and the bundled and standalone Chrome extensions. Each edition saved one 64 MiB file with a matching SHA-256.
+
 [Windows and Chrome results](docs/verification.md) include the two publisher downloads, a generated file, a redirected export, and three signed-out audio checks. Browser-only files keep their original browser transfer. Real sites can change their links, login requirements and formats.
 
 ## 0.1.10 · Clipboard and download review
