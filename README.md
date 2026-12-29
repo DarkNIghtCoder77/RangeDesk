@@ -10,15 +10,15 @@
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-08785a"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.11/RangeDesk-0.1.11-windows-x64-unsigned-setup.exe"><img width="236" height="62" src="docs/downloads/windows.svg" alt="Download the Windows x64 installer, 46.0 MiB"></a>
-  <a href="https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.11/RangeDesk-0.1.11-windows-x64-portable.zip"><img width="236" height="62" src="docs/downloads/portable.svg" alt="Download the portable Windows x64 ZIP, 61.0 MiB"></a>
-  <a href="https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.11/RangeDesk-0.1.11-chrome-extension.zip"><img width="236" height="62" src="docs/downloads/chrome.svg" alt="Download the Chrome extension ZIP, 27.4 KiB"></a>
+  <a href="https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.12/RangeDesk-0.1.12-windows-x64-unsigned-setup.exe"><img width="236" height="62" src="docs/downloads/windows.svg" alt="Download the Windows x64 installer, 46.0 MiB"></a>
+  <a href="https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.12/RangeDesk-0.1.12-windows-x64-portable.zip"><img width="236" height="62" src="docs/downloads/portable.svg" alt="Download the portable Windows x64 ZIP, 61.0 MiB"></a>
+  <a href="https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.12/RangeDesk-0.1.12-chrome-extension.zip"><img width="236" height="62" src="docs/downloads/chrome.svg" alt="Download the Chrome extension ZIP, 27.4 KiB"></a>
 </p>
 <p align="center">
-  <strong>v0.1.11</strong> · Windows 10/11 x64 · Unsigned builds ·
-  <a href="https://github.com/DarkNIghtCoder77/RangeDesk/releases/tag/v0.1.11">Release notes</a> ·
-  <a href="https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.11/SHA256SUMS.txt">SHA-256 checksums</a> ·
-  <a href="docs/verification.md#windows-sandbox-results">Windows Sandbox results</a>
+  <strong>v0.1.12</strong> · Windows 10/11 x64 · Unsigned builds ·
+  <a href="https://github.com/DarkNIghtCoder77/RangeDesk/releases/tag/v0.1.12">Release notes</a> ·
+  <a href="https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.12/SHA256SUMS.txt">SHA-256 checksums</a> ·
+  <a href="docs/verification.md#youtube-recovery-in-v0112">Windows Sandbox results</a>
 </p>
 <p align="center">
   <a href="#get-started">Get started</a> ·
@@ -37,24 +37,34 @@ RangeDesk brings resumable HTTP downloads, batch queues and browser integration 
 
 ## Get started
 
-**Most Windows users** should download the [Windows installer](https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.11/RangeDesk-0.1.11-windows-x64-unsigned-setup.exe), run it and open RangeDesk. The app includes the Chrome extension and its setup guide.
+**Most Windows users** should download the [Windows installer](https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.12/RangeDesk-0.1.12-windows-x64-unsigned-setup.exe), run it and open RangeDesk. The app includes the Chrome extension and its setup guide.
 
-- **Portable edition** — [Download the ZIP](https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.11/RangeDesk-0.1.11-windows-x64-portable.zip), extract it to a permanent folder and open `rangedesk.exe`. Keep the other files alongside it.
-- **Chrome** — Choose **Add to Chrome** in RangeDesk. In `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select the folder RangeDesk copied. [Follow the illustrated steps](docs/browser-setup.md#chrome). If you need a [separate extension ZIP](https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.11/RangeDesk-0.1.11-chrome-extension.zip), extract it first and select the folder containing `manifest.json`. The desktop app is required.
+- **Portable edition** — [Download the ZIP](https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.12/RangeDesk-0.1.12-windows-x64-portable.zip), extract it to a permanent folder and open `rangedesk.exe`. Keep the other files alongside it.
+- **Chrome** — Choose **Add to Chrome** in RangeDesk. In `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select the folder RangeDesk copied. [Follow the illustrated steps](docs/browser-setup.md#chrome). If you need a [separate extension ZIP](https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.12/RangeDesk-0.1.12-chrome-extension.zip), extract it first and select the folder containing `manifest.json`. The desktop app is required.
 - **First download** — Copy a file link, press **Ctrl+N**, check the destination and press **Enter**. Double-click a download to see speed, remaining time and active connections.
 
 The Windows builds are unsigned, so Windows may warn about an unknown publisher. [Compare the file’s SHA-256](docs/downloads/README.md#verify-a-download) with the published checksum before running it. See [installation and troubleshooting](docs/downloads/README.md) or [build from source](docs/build.md).
 
-<details>
-<summary><strong>Verified on Windows</strong> · See the installer and portable edition complete their first downloads</summary>
+## New in v0.1.12 · Automatic YouTube link recovery
 
-Both editions passed in separate Windows Sandbox sessions. Chrome for Testing 145 opened the RangeDesk confirmation window after a JavaScript button triggered a redirect. Each edition saved one 64 MiB file with the expected SHA-256.
+If YouTube rejects a media link with HTTP 403 or 410, RangeDesk looks up the same public video and quality again. It checks the audio and video tracks before reusing saved data. Double-click the download to see how much progress it kept.
 
-| Windows installer | Portable ZIP |
+| Checking the replacement link | Download continuing at 10.51 MiB/s |
 | --- | --- |
-| [![Installed RangeDesk with one completed 64 MiB download](docs/screenshots/v0.1.11/installer-complete.png)](docs/screenshots/v0.1.11/installer-complete.png) | [![Portable RangeDesk with one completed 64 MiB download](docs/screenshots/v0.1.11/portable-complete.png)](docs/screenshots/v0.1.11/portable-complete.png) |
+| [![RangeDesk refreshing the YouTube link at 56% with 13 saved ranges](docs/screenshots/v0.1.12/installer-refresh.png)](docs/screenshots/v0.1.12/installer-refresh.png) | [![The same 1080p download at 78% after resuming from 28.40 MiB](docs/screenshots/v0.1.12/installer-resumed.png)](docs/screenshots/v0.1.12/installer-resumed.png) |
 
-[See the setup, Chrome extension and download prompt](docs/verification.md#windows-sandbox-results) · [View test results and hashes](docs/sandbox-v0.1.11.json)
+**Upgrading from v0.1.11?** Update the desktop app and reload the matching extension in `chrome://extensions`. Refresh open video tabs. Automatic recovery needs the video ID saved with new downloads. Older jobs without that ID and private links still need manual attention.
+
+<details>
+<summary><strong>Windows Sandbox results</strong> · Both editions produced the same verified 1080p MP4</summary>
+
+The installer kept 28.40 MiB and the portable edition kept 27.64 MiB after a controlled link expiry. Both retained all 13 saved ranges, and each completed file matched the SHA-256 of the uninterrupted download. The screenshots below show the portable edition.
+
+| Resuming from 55% | Completed and verified |
+| --- | --- |
+| [![Portable RangeDesk resuming from 27.64 MiB at 10.63 MiB/s](docs/screenshots/v0.1.12/portable-resumed.png)](docs/screenshots/v0.1.12/portable-resumed.png) | [![Portable RangeDesk showing a completed 50.01 MiB MP4 and 25 saved ranges](docs/screenshots/v0.1.12/portable-progress.png)](docs/screenshots/v0.1.12/portable-progress.png) |
+
+[See the recovery tests and playback checks](docs/verification.md#youtube-recovery-in-v0112) · [View the measured results](docs/sandbox-v0.1.12.json)
 
 </details>
 

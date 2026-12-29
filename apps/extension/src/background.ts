@@ -14,6 +14,7 @@ function sendLink(
   file?: PublicFile,
   audioOnly = false,
   video = false,
+  youtubeId?: string,
 ): Promise<boolean> {
   try {
     const u = new URL(url);
@@ -41,6 +42,7 @@ function sendLink(
           ? {
               suggestedName: file.name,
               audioUrl: file.audioUrl,
+              ...(youtubeId ? { youtubeId } : {}),
               sourceBytes: file.bytes,
             }
           : {}),
@@ -166,6 +168,8 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
         message.file.url,
         message.file,
         message.audioOnly === true,
+        true,
+        site === "youtube" ? post.slice(-11) : undefined,
       ).then((ok) => reply({ ok }));
       return true;
     }

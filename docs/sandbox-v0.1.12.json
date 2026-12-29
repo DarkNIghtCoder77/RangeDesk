@@ -1,0 +1,125 @@
+{
+  "version": "0.1.12",
+  "source": "https://github.com/DarkNIghtCoder77/RangeDesk/releases/tag/v0.1.12",
+  "environment": "Windows Sandbox, Chrome for Testing, signed-out public video",
+  "asset_sha256": {
+    "RangeDesk-0.1.12-windows-x64-unsigned-setup.exe": "ca62aff7edbc95e6ff06b4c34997c575c97dfdf7e377c1ee788c870463bf61b8",
+    "RangeDesk-0.1.12-chrome-extension.zip": "5fa6f78a412e01a9c9f637cbcf203365af55cdf0deeee3af2404be32efa52f25",
+    "RangeDesk-0.1.12-windows-x64-portable.zip": "33c8e1049c5b36a0a71c9707d725b8ebf9e36bed177df9be9aa81c9ef81fc27b"
+  },
+  "editions": {
+    "installer": {
+      "page": "https://www.youtube.com/watch?v=tLzsNOh6w3Q",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "recovery": {
+        "resumedAt": 29785807,
+        "status": 403,
+        "refreshes": 1,
+        "originalTrackBytes": 52372618,
+        "savedBytes": 29785807,
+        "newBytes": 22586811,
+        "originalRanges": 13,
+        "finalRanges": 25,
+        "retainedEveryRangeAndHash": true,
+        "noGapsOrOverlaps": true,
+        "sameJobAndGeneration": true,
+        "fixture": "Synthetic expired URLs for the paused public video in a disposable sandbox",
+        "tracks": [
+          49242651,
+          3129967
+        ]
+      },
+      "mp4_bytes": 52447037,
+      "mp4_sha256": "546fb0ac837ff7b03fa28b6cf09e1f9e25ec579d6d550b9c6d084656f2d48df1",
+      "video_codec": "h264",
+      "audio_codec": "aac",
+      "audio_peak_dbfs": -1.5,
+      "chrome_playback": [
+        {
+          "before": 1.873326,
+          "after": 2.92505,
+          "frames": 96
+        },
+        {
+          "before": 97.187713,
+          "after": 98.237901,
+          "frames": 288
+        }
+      ],
+      "windows_playback": [
+        {
+          "after": 1.6106877,
+          "seekMs": 370,
+          "litPixels": 14278,
+          "start": 0.7027917
+        },
+        {
+          "after": 97.7326461,
+          "seekMs": 496,
+          "litPixels": 14340,
+          "start": 96.8252292
+        }
+      ]
+    },
+    "portable": {
+      "page": "https://www.youtube.com/watch?v=tLzsNOh6w3Q",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "recovery": {
+        "resumedAt": 28982847,
+        "status": 403,
+        "refreshes": 1,
+        "originalTrackBytes": 52372618,
+        "savedBytes": 28982847,
+        "newBytes": 23389771,
+        "originalRanges": 13,
+        "finalRanges": 25,
+        "retainedEveryRangeAndHash": true,
+        "noGapsOrOverlaps": true,
+        "sameJobAndGeneration": true,
+        "fixture": "Synthetic expired URLs for the paused public video in a disposable sandbox",
+        "tracks": [
+          49242651,
+          3129967
+        ]
+      },
+      "mp4_bytes": 52447037,
+      "mp4_sha256": "546fb0ac837ff7b03fa28b6cf09e1f9e25ec579d6d550b9c6d084656f2d48df1",
+      "video_codec": "h264",
+      "audio_codec": "aac",
+      "audio_peak_dbfs": -1.5,
+      "chrome_playback": [
+        {
+          "before": 1.875325,
+          "after": 2.926061,
+          "frames": 96
+        },
+        {
+          "before": 97.171788,
+          "after": 98.222546,
+          "frames": 288
+        }
+      ],
+      "windows_playback": [
+        {
+          "after": 1.6061877,
+          "seekMs": 369,
+          "litPixels": 14278,
+          "start": 0.6994167
+        },
+        {
+          "after": 97.71441689999999,
+          "seekMs": 483,
+          "litPixels": 14341,
+          "start": 96.8072292
+        }
+      ]
+    }
+  },
+  "uninterrupted_mp4_sha256": "546fb0ac837ff7b03fa28b6cf09e1f9e25ec579d6d550b9c6d084656f2d48df1"
+}

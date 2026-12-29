@@ -2,7 +2,7 @@
 
 ## Chrome
 
-1. Install RangeDesk 0.1.11 or extract the complete portable ZIP to a permanent private folder. Leave the app, native host, video-helper and extension folders together.
+1. Install RangeDesk 0.1.12 or extract the complete portable ZIP to a permanent private folder. Leave the app, native host, video-helper and extension folders together.
 2. In RangeDesk, choose **Add to Chrome** on the toolbar. Click the blue **Add to Chrome** button. RangeDesk registers its native helper for this Windows account, enables proposals, copies the extension folder path and opens Chrome. If automatic copying is unavailable, click **Copy path**.
 3. Go to `chrome://extensions` if needed. Turn on **Developer mode** in the upper right. Click **Load unpacked**, paste the copied path with **Ctrl+V** in the folder dialog and choose **Select Folder**. The folder must contain manifest.json. Check the blue switch on the RangeDesk card. Chrome requires this step for an unpublished development extension. The setup panel includes screenshots of each step. See [Chrome's guide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked).
 4. On a web page, click the extension. **Media** lists video and audio files. Select an available quality, click **Download**, then review the file in RangeDesk. **Page links** lists up to 250 links for review in batches of up to 64. The browser's usual download command remains available.
@@ -38,13 +38,17 @@ Hold Ctrl while clicking, or turn off **Open download links in RangeDesk** to le
 
 ## Video sources
 
-Reload the extension in the browser after upgrading, then reload any open video tabs. Check that the extension manager shows 0.1.11. When switching between installations, reconnect the desktop and load the matching unpacked extension.
+Reload the extension in the browser after upgrading, then reload any open video tabs. Check that the extension manager shows 0.1.12. When switching between installations, reconnect the desktop and load the matching unpacked extension.
 
 Open an individual public YouTube video or Short, Facebook video or Reel, or Instagram post or Reel. Click **↓ Download** on the player, select a resolution or **Audio only · MP3**, and choose **Send to RangeDesk**. If player buttons are disabled, open the extension and click **Show video qualities**. Review the destination and approve the download in the desktop app. No pasted link, catalog search or separate Python installation is needed.
 
 The menu lists verified sizes, with the highest quality selected. Labels use the shorter side in pixels, so vertical videos may have unusual labels. RangeDesk saves new public video downloads as MP4 with H.264 video and AAC audio. It copies compatible tracks and converts the others locally. Preparing a 4K MP4 takes extra time and space. The final size can differ from the combined input size.
 
-Double-click the download to view the transfer rate and active connections. Choose **Pause** to keep the saved portions of both tracks, then **Resume** to continue, even after closing and reopening RangeDesk. Keep the temporary files in the destination folder. If the original signed links expire, reopen the player menu and request a fresh download. **Refresh URL** is for single-file downloads. For older files with playback problems, click **Repair video** and choose the original. The app creates a separate compatible MP4 in the same folder. If a track is missing, download the original post again.
+Double-click the download to view the transfer rate and active connections. Choose **Pause** to keep the saved portions of both tracks, then **Resume** to continue, even after closing and reopening RangeDesk. Keep the temporary files in the destination folder.
+
+New YouTube jobs can [refresh expired media links automatically](using-rangedesk.md#automatic-youtube-recovery). Update both the desktop app and extension to 0.1.12 so the app receives the public video ID. **Refresh URL** remains available for single-file downloads.
+
+For older files with playback problems, click **Repair video** and choose the original. The app creates a separate compatible MP4 in the same folder. If a track is missing, download the original post again.
 
 The helper runs signed out. Individual posts can be unavailable due to region, rate limits, login requirements or unsupported formats. Protected streams, live streams, DRM and restricted posts are outside this feature. A feed containing unrelated videos has no single post ID. Open the specific post to download.
 

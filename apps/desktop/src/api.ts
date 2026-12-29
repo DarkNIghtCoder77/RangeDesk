@@ -19,6 +19,9 @@ export interface Job {
   stale: boolean;
   etag: string;
   retry_at: number;
+  youtube_refreshes: number;
+  youtube_status: number;
+  resumed_bytes: string;
   ranges: [string, string][];
   queue: string;
   category: string;
@@ -27,6 +30,7 @@ export interface Job {
   held: boolean;
 }
 export interface Draft {
+  youtube_id?: string;
   audio_only?: boolean;
   audio_url?: string;
   url: string;
@@ -82,6 +86,7 @@ export const api = {
       requestId: string;
       url: string;
       suggestedName?: string;
+      youtubeId?: string;
       sourceBytes?: number;
       browserName?: string;
       browserManaged?: boolean;

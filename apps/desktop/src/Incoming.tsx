@@ -130,6 +130,7 @@ export function Review({
               : name;
         await api.add({
           request_id: request.requestId,
+          youtube_id: request.youtubeId,
           folder: destination,
           category: kind,
           queue: "Default",

@@ -1,5 +1,6 @@
 use super::*;
 mod paired;
+mod youtube;
 use ranges::Span;
 use reqwest::Response;
 use sha2::{Digest, Sha256};
@@ -188,6 +189,11 @@ impl Engine {
             return Err(format!("Temporary HTTP {status} {delay}"));
         }
         if matches!(status, 401 | 403 | 410) {
+            if !j.youtube_id.is_empty() {
+                return Err(format!(
+                    "HTTP {status}. YouTube rejected the media link. Saved data retained. Try Resume later."
+                ));
+            }
             if j.paired {
                 return Err(format!(
                     "HTTP {status}. Video link expired. Reopen this video in the browser."
@@ -211,13 +217,22 @@ impl Engine {
         Ok(res)
     }
     pub(super) fn run_attempts(&self, original: &Job) -> Result<()> {
-        for retry in 0..=5 {
-            let j = self.get(&original.id)?;
+        let mut renewals = 0;
+        let mut retry = 0;
+        let mut candidate = None;
+        loop {
+            let j = candidate.take().unwrap_or(self.get(&original.id)?);
             running(&j)?;
             let error = match self.transfer(&j) {
                 Ok(()) => return Ok(()),
                 Err(e) => e,
             };
+            if let Some(status) = youtube::refresh_status(&j, &error, renewals) {
+                // transfer() has joined every worker, including short final
+                // writes. Always use the latest durable checkpoints.
+                candidate = Some(self.refresh_youtube(&j.id, &mut renewals, status)?);
+                continue;
+            }
             if error == CHANGED && j.generation > 0 {
                 // Recheck once, without ever accepting a new representation over old bytes.
                 let _permit = self.permit(&j)?;
@@ -242,6 +257,7 @@ impl Engine {
                 row.retry_at = retry_at;
                 Ok(())
             })?;
+            retry += 1;
             while now() < retry_at {
                 running(&self.get(&j.id)?)?;
                 thread::sleep(Duration::from_millis(50))
@@ -254,7 +270,6 @@ impl Engine {
                 Ok(())
             })?;
         }
-        unreachable!()
     }
     fn transfer(&self, j: &Job) -> Result<()> {
         if j.paired {
@@ -324,6 +339,7 @@ impl Engine {
         let base: u64 = j.ranges.iter().map(|(a, b)| b - a).sum();
         let j = self.edit(&j.id, |row| {
             running(row)?;
+            youtube::commit_source(row, j);
             row.state = "downloading".into();
             row.size = total.map(|v| v.to_string());
             if !row.custom

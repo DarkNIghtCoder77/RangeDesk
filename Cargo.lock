@@ -1003,7 +1003,7 @@ checksum = "4bdf85a5bc8b49a7a104626cda0d7687a65acf630529b5486b88f92a0d1160c1"
 
 [[package]]
 name = "fixture"
-version = "0.1.11"
+version = "0.1.12"
 
 [[package]]
 name = "flate2"
@@ -2792,7 +2792,7 @@ dependencies = [
 
 [[package]]
 name = "rangedesk"
-version = "0.1.11"
+version = "0.1.12"
 dependencies = [
  "rangedesk-engine",
  "rangedesk-protocol",
@@ -2811,13 +2811,14 @@ dependencies = [
 
 [[package]]
 name = "rangedesk-engine"
-version = "0.1.11"
+version = "0.1.12"
 dependencies = [
  "base64 0.22.1",
  "chrono",
  "fixture",
  "httpdate",
  "percent-encoding",
+ "rangedesk-protocol",
  "reqwest 0.12.28",
  "rusqlite",
  "serde",
@@ -2831,7 +2832,7 @@ dependencies = [
 
 [[package]]
 name = "rangedesk-host"
-version = "0.1.11"
+version = "0.1.12"
 dependencies = [
  "rangedesk-protocol",
  "serde_json",
@@ -2839,7 +2840,7 @@ dependencies = [
 
 [[package]]
 name = "rangedesk-protocol"
-version = "0.1.11"
+version = "0.1.12"
 dependencies = [
  "serde",
  "url",

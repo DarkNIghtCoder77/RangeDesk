@@ -136,6 +136,7 @@ it("resolves a single video page with its audio instead of saving HTML", async (
   expect(scan).toHaveBeenCalledWith(post);
   expect(add.mock.calls[0][0]).toMatchObject({
     name: "Sunrise - 2160p.webm",
+    youtube_id: "cnc0Wi1uHw0",
     audio_url: "https://cdn.googlevideo.com/videoplayback?audio",
     category: "Videos",
   });

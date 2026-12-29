@@ -153,6 +153,23 @@ test("public lookup uses a separate native request and only returns files from t
   assert.equal(calls[1].audioOnly, true);
   assert.equal(calls[1].sourceBytes, 4014);
   assert.equal(calls[1].type, "propose_download");
+  assert.equal(calls[1].youtubeId, undefined);
+  const yt = "https://www.youtube.com/watch?v=tLzsNOh6w3Q";
+  const file = {
+    ...result.files[0],
+    name: "YouTube - Geyser - 1080p.mp4",
+    url: "https://cdn.googlevideo.com/videoplayback?itag=137",
+    audioUrl: "https://cdn.googlevideo.com/videoplayback?itag=140",
+  };
+  await new Promise((resolve) =>
+    listener(
+      { action: "publicSend", post: yt, file },
+      { ...sender, url: yt },
+      resolve,
+    ),
+  );
+  assert.equal(calls[2].youtubeId, "tLzsNOh6w3Q");
+  assert.equal(calls[2].audioUrl, file.audioUrl);
 });
 const demo =
   '<video title="Example" height="400"><source src="/high.mp4?k=hidden" data-quality="1080p"><source src="/clip_1280x720.webm"></video><audio src="/sound.ogg"></audio>';

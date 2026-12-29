@@ -70,6 +70,11 @@ pub struct Job {
     url: String,
     #[serde(skip)]
     audio_url: String,
+    #[serde(skip)]
+    youtube_id: String,
+    pub youtube_refreshes: u32,
+    pub youtube_status: u16,
+    pub resumed_bytes: String,
     pub paired: bool,
     pub audio_only: bool,
     pub source_webm: bool,
@@ -123,6 +128,7 @@ impl Job {
 #[derive(Deserialize, Default, Clone)]
 #[serde(default)]
 pub struct Draft {
+    pub youtube_id: String,
     pub audio_only: bool,
     pub audio_url: String,
     pub url: String,
@@ -336,7 +342,7 @@ impl Engine {
             .and_then(names::disposition);
         Some((len, name))
     }
-    pub fn add(self: &Arc<Self>, draft: Draft) -> Result<Job> {
+    pub fn add(self: &Arc<Self>, mut draft: Draft) -> Result<Job> {
         let url = validate(&draft.url)?;
         let paired = !draft.audio_url.is_empty();
         if draft.audio_only
@@ -346,26 +352,25 @@ impl Engine {
         {
             return Err("Choose a single media source and an MP3 file name.".into());
         }
-        let protected = if paired {
+        if !draft.youtube_id.is_empty()
+            && (!rangedesk_protocol::youtube_id(&draft.youtube_id)
+                || !rangedesk_protocol::youtube_media(url.as_str()))
+        {
+            return Err("Invalid YouTube source.".into());
+        }
+        if paired {
             let audio = validate(&draft.audio_url)?;
-            if ![&url, &audio].iter().all(|link| {
-                link.scheme() == "https"
-                    && link.port().is_none()
-                    && link
-                        .host_str()
-                        .is_some_and(|h| h.ends_with(".googlevideo.com"))
-                    && link.path() == "/videoplayback"
-                    && link.as_str().len() <= 8192
-            }) || ![".mp4", ".webm"]
-                .iter()
-                .any(|s| draft.name.to_lowercase().ends_with(s))
+            draft.audio_url = audio.to_string();
+            if !rangedesk_protocol::youtube_media(url.as_str())
+                || !rangedesk_protocol::youtube_media(audio.as_str())
+                || ![".mp4", ".webm"]
+                    .iter()
+                    .any(|s| draft.name.to_lowercase().ends_with(s))
             {
                 return Err("Choose a YouTube video and keep its MP4 or WebM extension.".into());
             }
-            platform::protect(&format!("{url}\n{audio}"))
-        } else {
-            platform::protect(url.as_str())
-        };
+        }
+        let protected = storage::protect_source(url.as_str(), &draft.audio_url, &draft.youtube_id);
         let expected = draft.expected.trim().to_lowercase();
         if !expected.is_empty()
             && (expected.len() != 64 || !expected.bytes().all(|b| b.is_ascii_hexdigit()))
@@ -416,6 +421,7 @@ impl Engine {
             folder,
             host: url.host_str().unwrap().to_string(),
             protected,
+            youtube_id: draft.youtube_id,
             audio_url: draft.audio_url,
             paired,
             source_webm,
@@ -553,6 +559,10 @@ impl Engine {
                 let u = validate(&link)?;
                 j.host = u.host_str().unwrap().into();
                 j.refresh_pending = !restart && !j.ranges.is_empty();
+                j.youtube_id.clear();
+                j.youtube_status = 0;
+                j.youtube_refreshes = 0;
+                j.resumed_bytes.clear();
                 j.protected = platform::protect(u.as_str());
                 j.url = u.to_string()
             }
@@ -582,6 +592,9 @@ impl Engine {
                     .map_err(disk)?
                 }
                 j.generation += 1;
+                j.youtube_status = 0;
+                j.youtube_refreshes = 0;
+                j.resumed_bytes.clear();
                 j.refresh_pending = false;
                 j.ranges.clear();
                 j.resource.clear();

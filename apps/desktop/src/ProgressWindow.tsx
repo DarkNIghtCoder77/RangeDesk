@@ -33,12 +33,14 @@ const stateNames: Record<string, string> = {
   probing: "Connecting",
 };
 const label = (job: Job) =>
-  job.held && job.state === "queued"
-    ? "Download later"
-    : job.state === "verifying" && job.paired
-      ? "Preparing MP4 with audio"
-      : stateNames[job.state] ||
-        job.state.replace(/^./, (s) => s.toUpperCase());
+  job.state === "retry_wait" && !job.retry_at
+    ? "Refreshing YouTube link"
+    : job.held && job.state === "queued"
+      ? "Download later"
+      : job.state === "verifying" && job.paired
+        ? "Preparing MP4 with audio"
+        : stateNames[job.state] ||
+          job.state.replace(/^./, (s) => s.toUpperCase());
 
 function secondsLeft(job: Job) {
   if (!job.speed || !job.size) return "—";
@@ -484,6 +486,23 @@ export function ProgressWindow({ id }: { id: string }) {
                 )}
               </dd>
             </dl>
+            {job.state === "retry_wait" && !job.retry_at ? (
+              <p className="link-recovery" role="note">
+                YouTube returned HTTP {job.youtube_status}. Checking for the
+                same quality
+                {job.bytes !== "0" ? " to resume from " + size(job.bytes) : ""}…
+              </p>
+            ) : job.youtube_refreshes && !job.error ? (
+              <p className="link-recovery" role="note">
+                YouTube link refreshed automatically after HTTP{" "}
+                {job.youtube_status}.
+                {job.resumed_bytes && job.resumed_bytes !== "0"
+                  ? BigInt(job.bytes) > BigInt(job.resumed_bytes) || finished
+                    ? " Resumed from " + size(job.resumed_bytes) + "."
+                    : " Kept " + size(job.resumed_bytes) + "."
+                  : ""}
+              </p>
+            ) : null}
             {job.error && <div className="error">{job.error}</div>}
             {!job.paired &&
               ["failed", "needs_action", "paused"].includes(job.state) && (

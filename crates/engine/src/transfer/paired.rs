@@ -14,8 +14,8 @@ fn version(url: &Url, len: u64, tag: &str, modified: &str) -> Result<String> {
     if strong(tag) {
         return Ok(tag.into());
     }
-    // YouTube's immutable file URLs typically have no ETag. Require the exact
-    // same URL, its version in microseconds, declared length and HTTP date.
+    // A track without an ETag must supply a matching microsecond version,
+    // declared length and HTTP date. Each piece still pins the exact URL.
     let params = url
         .query_pairs()
         .collect::<std::collections::HashMap<_, _>>();
@@ -237,7 +237,12 @@ impl Engine {
         let tracks = [v, a];
         let mut digest = Sha256::new();
         for t in &tracks {
-            digest.update(Sha256::digest(t.request.url.as_bytes()));
+            digest.update(youtube::track_identity(
+                &j.youtube_id,
+                &t.request.url,
+                t.len,
+                &t.mime,
+            ));
             digest.update(Sha256::digest(t.version.as_bytes()));
             digest.update(t.len.to_be_bytes());
         }
@@ -246,9 +251,8 @@ impl Engine {
         if reuse && (j.resource != identity || j.track_sizes != sizes) {
             return Err(CHANGED.into());
         }
-        let pending = missing(j, sizes)?;
+        let mut pending = missing(j, sizes)?;
         let workers = self.limits().workers.min(pending.len()).max(1);
-        let pending = Mutex::new(pending);
         // Reserve the generation before creating either file. If the process
         // exits after creating just one, the next attempt can safely reopen it.
         if j.generation == 0 {
@@ -284,8 +288,11 @@ impl Engine {
             files.push(f);
         }
         let base = j.saved_bytes();
+        let mut refreshed = false;
         let j = self.edit(&j.id, |row| {
             running(row)?;
+            refreshed = row.youtube_refreshes < j.youtube_refreshes;
+            youtube::commit_source(row, j);
             row.resource = identity;
             row.track_sizes = sizes;
             row.state = "downloading".into();
@@ -296,6 +303,14 @@ impl Engine {
         let stop = AtomicBool::new(false);
         let first = Mutex::new(None);
         let meter = Mutex::new(Meter::new(base));
+        // Some CDN links pass a one-byte probe but reject real ranges. Save
+        // one missing piece first, without issuing a burst of failing requests.
+        if refreshed && let Some((i, span)) = pending.pop_front() {
+            let track = &tracks[i];
+            let _permit = self.permit(&track.request)?;
+            self.fetch_piece(track, span, &mut files[i], 0, &meter, &stop)?;
+        }
+        let pending = Mutex::new(pending);
         thread::scope(|scope| {
             for slot in 0..workers {
                 let (stop, pending, tracks, first, meter, j) =

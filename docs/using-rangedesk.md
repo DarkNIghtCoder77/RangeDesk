@@ -6,6 +6,14 @@
 
 Select **Maximum speed** on the status bar or open **Settings → Limits**. Uncheck it and save to use your previous caps and worker count. The choice persists across restarts. Turning maximum speed back on releases active bandwidth waits. The app retains the saved custom limits.
 
+## Automatic YouTube recovery
+
+For new public YouTube downloads, RangeDesk 0.1.12 saves the video ID from the matching Chrome extension or from a supported page added in the desktop app. If a media URL returns HTTP 403 or 410, RangeDesk requests fresh links up to three times, with a longer wait after each failure. Double-click the download to see **Refreshing YouTube link**.
+
+For paired video and audio, RangeDesk checks the formats, lengths, track versions and saved range hashes. It downloads a missing piece before opening more connections. Leave the partial files in the destination folder. If the public format is unavailable or requests keep failing, RangeDesk keeps the saved ranges. Try **Resume** later. If the source changed, review the warning before choosing **Restart**.
+
+Older jobs without a saved video ID cannot refresh this way. To use automatic recovery, start a new download from the public video page with the updated app and extension.
+
 ## Replacing an expired link
 
 1. Obtain a fresh download link for the same file. Double-click the interrupted download and open **Download status**, or select it and press **Enter** for Details.

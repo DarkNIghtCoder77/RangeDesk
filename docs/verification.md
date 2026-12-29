@@ -1,4 +1,23 @@
-# RangeDesk 0.1.11 verification
+# RangeDesk verification
+
+## YouTube recovery in v0.1.12
+
+The Windows installer and portable edition each ran in a fresh Windows Sandbox with Chrome for Testing. Both used the [same public USGS video](https://www.youtube.com/watch?v=tLzsNOh6w3Q). The extension selected 1920 × 1080, the highest available resolution in both signed-out sessions. The installer used the bundled extension and the portable app used the separate Chrome extension ZIP.
+
+Both downloads recovered automatically from HTTP 403 responses before the controlled test. To check recovery partway through, the test paused each transfer, closed the app and substituted expired test URLs in the sandbox record. It kept the saved files, track versions and range hashes intact. After reopening RangeDesk and pressing **Resume** once, the server returned HTTP 403. RangeDesk obtained fresh public links without asking for a replacement URL.
+
+| Edition | Saved before expiry | Additional track data saved | Screenshots |
+| --- | ---: | ---: | --- |
+| Installer | 29,785,807 bytes (56%) | 22,586,811 bytes | [Refresh](screenshots/v0.1.12/installer-refresh.png) · [Resumed](screenshots/v0.1.12/installer-resumed.png) |
+| Portable | 28,982,847 bytes (55%) | 23,389,771 bytes | [Resumed](screenshots/v0.1.12/portable-resumed.png) · [Completed](screenshots/v0.1.12/portable-progress.png) |
+
+Each job retained all 13 saved ranges and hashes. The final 25 ranges covered all 52,372,618 track bytes without gaps or overlaps. After combining the tracks, each MP4 was 52,447,037 bytes and had the same SHA-256 as an uninterrupted download.
+
+FFmpeg decoded both full tracks and measured a peak of −1.5 dBFS. Chrome and the Windows media player advanced near the beginning and at the midpoint. Windows also returned visible frames. Speakers were muted during these checks. The test videos were deleted.
+
+[Measurements and hashes](sandbox-v0.1.12.json) · [Recovery guide](using-rangedesk.md#automatic-youtube-recovery) · [Install v0.1.12](downloads/README.md)
+
+## Earlier checks with v0.1.11
 
 The live tests ran in Windows Sandbox with a fresh browser profile, except for the installed-app check on GitHub. All screenshots below show the running software. Results describe these samples and can change as websites update their players, redirects and permissions.
 

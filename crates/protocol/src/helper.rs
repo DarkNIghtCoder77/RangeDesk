@@ -6,6 +6,9 @@ pub enum Lookup {
     BatchFile,
 }
 pub fn lookup(page: &str, kind: Lookup) -> io::Result<Vec<u8>> {
+    lookup_while(page, kind, || true)
+}
+pub fn lookup_while(page: &str, kind: Lookup, active: impl Fn() -> bool) -> io::Result<Vec<u8>> {
     let (script, max_len) = match kind {
         Lookup::PublicVideo => ("video.py", super::MAX),
         Lookup::BatchFile => ("discover.py", 1024 * 1024),
@@ -50,7 +53,7 @@ pub fn lookup(page: &str, kind: Lookup) -> io::Result<Vec<u8>> {
     });
     child.stdin.take().unwrap().write_all(page.as_bytes())?;
     while child.try_wait()?.is_none() {
-        if start.elapsed() > Duration::from_secs(38) {
+        if !active() || start.elapsed() > Duration::from_secs(38) {
             let _ = child.kill();
             let _ = child.wait();
             return Err(io::ErrorKind::TimedOut.into());

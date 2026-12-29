@@ -266,6 +266,9 @@ export function Add({
               try {
                 const j = await api.add({
                   request_id: requestId || "",
+                  youtube_id: entry.post?.match(
+                    /^https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})$/,
+                  )?.[1],
                   ...(audioOnly
                     ? { audio_only: true }
                     : audio

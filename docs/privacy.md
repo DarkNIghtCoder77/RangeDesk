@@ -12,6 +12,8 @@ Browser integration is opt-in. The extension registers a local player detector o
 
 ## Video sources
 
+For new public YouTube downloads, the desktop receives the video ID and stores it with the media URLs under Windows DPAPI. If a link returns HTTP 403 or 410, the app can use that ID to contact YouTube again for matching public tracks, even after the browser tab closes. These lookups use the same anonymous video helper. The response status, refresh count and amount of data kept are visible in local history.
+
 Batch Add checks pages only when you choose a download or review action. With **Find files on pages** enabled, the bundled scanner contacts the supplied public pages and candidate file hosts without browser cookies. These requests may consume a one-time download link. Turn off the option for single-use links. Page scripts are not executed. Only selected downloads are added to history. The scanner does not search your clipboard in the background.
 
 **Add to Chrome** writes the bundled extension folder path to the clipboard and opens Chrome. Loading the folder and managing site access happen in Chrome. The helper registration is per Windows user.

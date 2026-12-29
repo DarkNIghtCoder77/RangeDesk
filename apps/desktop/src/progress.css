@@ -133,6 +133,13 @@
 .transfer-stats dt {
   font-weight: 600;
 }
+.link-recovery {
+  margin: 0 0 14px;
+  padding: 8px 12px;
+  background: color-mix(in srgb, var(--blue) 8%, transparent);
+  border-left: 3px solid var(--blue);
+  border-radius: 4px;
+}
 .transfer-stats dd {
   margin: 0;
   gap: 6px;

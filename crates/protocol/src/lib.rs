@@ -3,6 +3,23 @@ use serde::{Deserialize, Serialize};
 use std::io::{self, Read, Write};
 use uuid::Uuid;
 pub const MAX: usize = 65536;
+pub fn youtube_id(s: &str) -> bool {
+    s.len() == 11
+        && s.bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
+}
+pub fn youtube_media(raw: &str) -> bool {
+    raw.len() <= 8192
+        && url::Url::parse(raw).is_ok_and(|u| {
+            u.scheme() == "https"
+                && u.username().is_empty()
+                && u.password().is_none()
+                && u.port().is_none()
+                && u.path() == "/videoplayback"
+                && u.host_str()
+                    .is_some_and(|h| h.ends_with(".googlevideo.com"))
+        })
+}
 #[derive(Clone, Deserialize, Serialize, Debug)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Proposal {
@@ -15,6 +32,8 @@ pub struct Proposal {
     pub suggested_name: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub audio_url: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub youtube_id: Option<String>,
     #[serde(default)]
     pub audio_only: bool,
     #[serde(default)]
@@ -30,6 +49,14 @@ impl Proposal {
     pub fn valid(&self) -> bool {
         self.valid_envelope()
             && self.kind == "propose_download"
+            && self.youtube_id.as_deref().is_none_or(|id| {
+                youtube_id(id)
+                    && youtube_media(&self.url)
+                    && self
+                        .suggested_name
+                        .as_deref()
+                        .is_some_and(|s| s.starts_with("YouTube - "))
+            })
             && (!self.browser_managed || self.browser_name.is_some())
             && self.browser_name.as_deref().is_none_or(|s| {
                 self.suggested_name.is_none()
@@ -47,18 +74,8 @@ impl Proposal {
                 self.suggested_name
                     .as_deref()
                     .is_some_and(|n| n.starts_with("YouTube - "))
-                    && [audio, self.url.as_str()].iter().all(|raw| {
-                        raw.len() <= 8192
-                            && url::Url::parse(raw).is_ok_and(|u| {
-                                u.scheme() == "https"
-                                    && u.username().is_empty()
-                                    && u.password().is_none()
-                                    && u.port().is_none()
-                                    && u.path() == "/videoplayback"
-                                    && u.host_str()
-                                        .is_some_and(|h| h.ends_with(".googlevideo.com"))
-                            })
-                    })
+                    && youtube_media(audio)
+                    && youtube_media(&self.url)
             })
             && self.suggested_name.as_deref().is_none_or(|s| {
                 let Some(stem) = s.strip_suffix(".mp4").or_else(|| {
@@ -84,6 +101,7 @@ impl Proposal {
             && !self.audio_only
             && !self.video
             && self.kind == "resolve_public"
+            && self.youtube_id.is_none()
             && self.suggested_name.is_none()
             && self.audio_url.is_none()
             && self.url.len() <= 160
@@ -148,6 +166,7 @@ fn malformed() {
         url: "file:///test".into(),
         suggested_name: None,
         audio_url: None,
+        youtube_id: None,
         video: false,
         source_bytes: None,
         browser_name: None,
@@ -178,11 +197,15 @@ fn malformed() {
     p.suggested_name = Some("YouTube - Geyser - 1080p.mp4".into());
     p.url = "https://cdn.googlevideo.com/videoplayback?id=v".into();
     p.audio_url = Some("https://cdn.googlevideo.com/videoplayback?id=a".into());
+    p.youtube_id = Some("tLzsNOh6w3Q&x=1".into());
+    assert!(!p.valid());
+    p.youtube_id = Some("tLzsNOh6w3Q".into());
     assert!(p.valid());
     p.audio_url = Some("https://cdn.googlevideo.com.evil.org/videoplayback".into());
     assert!(!p.valid());
     p.suggested_name = None;
     p.audio_url = None;
+    p.youtube_id = None;
     p.kind = "resolve_public".into();
     p.url = "https://www.youtube.com/watch?v=tLzsNOh6w3Q".into();
     assert!(p.public_lookup() && !p.valid());

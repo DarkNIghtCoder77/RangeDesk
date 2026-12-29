@@ -598,11 +598,13 @@ export default function App() {
                     ? "Retry in " +
                       Math.max(0, Math.ceil((r.retry_at - clock) / 1000)) +
                       "s"
-                    : r.held && r.state === "queued"
-                      ? "Queued · Later"
-                      : r.state === "verifying" && r.paired
-                        ? "Preparing MP4"
-                        : r.state.replace("_", " ")}
+                    : r.state === "retry_wait"
+                      ? "Refreshing link"
+                      : r.held && r.state === "queued"
+                        ? "Queued · Later"
+                        : r.state === "verifying" && r.paired
+                          ? "Preparing MP4"
+                          : r.state.replace("_", " ")}
                 </td>
                 <td>{r.speed ? size(String(r.speed)) + "/s" : "—"}</td>
                 <td>{eta(r)}</td>
@@ -756,7 +758,7 @@ export default function App() {
           <Segments job={j} />
           <p>
             {j.paired
-              ? "Video and audio resume from their saved ranges while the links are valid."
+              ? "RangeDesk checks both tracks before resuming from saved ranges."
               : j.etag
                 ? "Strong validator · resumable"
                 : "Resuming requires a fresh stream without a strong validator."}

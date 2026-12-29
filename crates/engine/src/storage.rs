@@ -1,5 +1,16 @@
 use super::*;
 use rusqlite::{Connection, params};
+// Keep the public video ID alongside its signed tracks inside the protected
+// source column. Old one- and two-line sources remain readable.
+pub(super) fn protect_source(url: &str, audio: &str, id: &str) -> Option<String> {
+    if !id.is_empty() {
+        platform::protect(&format!("{url}\n{audio}\n{id}"))
+    } else if !audio.is_empty() {
+        platform::protect(&format!("{url}\n{audio}"))
+    } else {
+        platform::protect(url)
+    }
+}
 pub struct Store(pub Connection);
 impl Store {
     pub fn open(path: &Path) -> Result<Self> {
@@ -51,11 +62,19 @@ impl Store {
                 .and_then(platform::unprotect)
                 .unwrap_or_default();
             job.protected = url;
-            if job.paired {
-                let pair = std::mem::take(&mut job.url);
-                if let Some((video, audio)) = pair.split_once('\n') {
-                    job.url = video.into();
+            if job.paired || job.url.contains('\n') {
+                let source = std::mem::take(&mut job.url);
+                let mut lines = source.split('\n');
+                let url = lines.next().unwrap_or_default();
+                let audio = lines.next().unwrap_or_default();
+                let id = lines.next().unwrap_or_default();
+                if job.paired != audio.is_empty()
+                    && lines.next().is_none()
+                    && (id.is_empty() || rangedesk_protocol::youtube_id(id))
+                {
+                    job.url = url.into();
                     job.audio_url = audio.into();
+                    job.youtube_id = id.into();
                 }
             }
             Ok(job)

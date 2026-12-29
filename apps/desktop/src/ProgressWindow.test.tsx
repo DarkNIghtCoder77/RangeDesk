@@ -48,6 +48,9 @@ const job: Job = {
   stale: false,
   etag: "abc",
   retry_at: 0,
+  youtube_refreshes: 0,
+  youtube_status: 0,
+  resumed_bytes: "",
   ranges: [["0", "256"]],
   category: "Archives",
   queue: "Default",
@@ -162,6 +165,40 @@ it("resumes the saved track pair without a replacement link or restart", async (
   expect(screen.queryByLabelText("Refresh URL")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Resume" }));
   await waitFor(() => expect(resume).toHaveBeenCalledWith(job.id, null, false));
+});
+it("shows link recovery without resetting saved progress", async () => {
+  render(<ProgressWindow id={job.id} />);
+  await screen.findByText("50%");
+  push({ seq: 4, state: "retry_wait", retry_at: 0, youtube_status: 403 });
+  expect(screen.getByText("Refreshing YouTube link")).toBeDefined();
+  expect(screen.getByText("50%")).toBeDefined();
+  push({
+    seq: 5,
+    attempt: 2,
+    youtube_status: 403,
+    youtube_refreshes: 1,
+    resumed_bytes: "512",
+  });
+  expect(screen.getByText(/Kept 512 B/)).toBeDefined();
+  push({
+    seq: 6,
+    attempt: 2,
+    youtube_status: 403,
+    youtube_refreshes: 1,
+    resumed_bytes: "512",
+    bytes: "768",
+  });
+  expect(screen.getByText(/Resumed from 512 B/)).toBeDefined();
+  push({
+    seq: 7,
+    attempt: 2,
+    youtube_status: 403,
+    youtube_refreshes: 1,
+    resumed_bytes: "512",
+    state: "needs_action",
+    error: "HTTP 403",
+  });
+  expect(screen.queryByText(/Resumed from/)).toBeNull();
 });
 it("closes once when the transfer completes", async () => {
   render(<ProgressWindow id={job.id} />);
