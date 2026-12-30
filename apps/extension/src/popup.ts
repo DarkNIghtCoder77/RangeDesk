@@ -71,6 +71,23 @@
       box.append(item);
       return;
     }
+    if (player.streams?.length) {
+      const streams = player.streams;
+      const show = document.createElement("button"),
+        content = document.createElement("section");
+      show.textContent = "Show " + streams[0].kind + " qualities";
+      show.onclick = () =>
+        void streamPicker(
+          streams,
+          content,
+          () => item.isConnected,
+          () => {},
+        );
+      content.append(show);
+      item.append(content);
+      box.append(item);
+      return;
+    }
     if (!first) {
       const p = document.createElement("p");
       p.textContent = player.unavailable;
@@ -147,7 +164,7 @@
       if (video) {
         players.forEach(showPlayer);
         status.textContent = players.length
-          ? players.some((p) => p.choices.length || p.post)
+          ? players.some((p) => p.choices.length || p.post || p.streams?.length)
             ? "Choose an available file to review in RangeDesk."
             : "No direct video file. Check other sources below."
           : "No media found. Start the player, then rescan.";

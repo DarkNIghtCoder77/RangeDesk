@@ -348,7 +348,9 @@ export function ProgressWindow({ id }: { id: string }) {
     job?.state === "completed"
       ? 100
       : job
-        ? percentage("0", job.bytes, job.size)
+        ? job.stream_total
+          ? (100 * (job.stream_done || 0)) / job.stream_total
+          : percentage("0", job.bytes, job.size)
         : null;
   const pct = percent === null ? "—" : Math.floor(percent) + "%";
   useEffect(() => {
@@ -466,6 +468,13 @@ export function ProgressWindow({ id }: { id: string }) {
               <dt>Downloaded</dt>
               <dd>
                 {size(job.bytes)}
+                {!!job.stream_total &&
+                  !finished &&
+                  " · " +
+                    (job.stream_done || 0) +
+                    " / " +
+                    job.stream_total +
+                    " segments"}
                 {job.size !== null ? " of " + size(job.size) : ""}
               </dd>
               <dt>Time left</dt>

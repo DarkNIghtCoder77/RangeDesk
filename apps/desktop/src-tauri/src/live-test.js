@@ -27,6 +27,12 @@
         p.browserManaged &&
         p.browserName === "Export.txt";
       const testFile =
+        (p.streamHeight === 270 &&
+          p.url ===
+            "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_ts/master.m3u8") ||
+        (p.streamHeight === 360 &&
+          p.url ===
+            "https://download.tsi.telecom-paristech.fr/gpac/DASH_CONFORMANCE/TelecomParisTech/mp4-live/mp4-live-mpd-AV-NBS.mpd") ||
         archive ||
         (url.hostname === "127.0.0.1" &&
           url.port === "35769" &&
@@ -46,6 +52,11 @@
       )
         throw Error("Incorrect audio preselection");
       await delay(500);
+      if (
+        p.streamHeight !== undefined &&
+        !q(".file-bytes")?.textContent.includes("≈")
+      )
+        throw Error("Stream size estimate is missing");
       const reportedName = q(".file-summary strong")?.title;
       await stage(
         "review-" +

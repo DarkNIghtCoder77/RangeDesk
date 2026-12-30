@@ -1,5 +1,9 @@
 // This function is also injected by value with activeTab. Keep helpers inside it.
-function scanPage(only?: HTMLMediaElement) {
+function scanPage(
+  only?: HTMLMediaElement,
+  history: { url: string; type: string }[] = [],
+  since = 0,
+) {
   type Choice = { url: string; label: string; height: number };
   type Player = {
     title: string;
@@ -7,6 +11,7 @@ function scanPage(only?: HTMLMediaElement) {
     choices: Choice[];
     unavailable: string;
     post?: string;
+    streams?: { url: string; kind: string }[];
   };
   // Only send the canonical ID of the current public post. Discard extra
   // query parameters, page redirects, fragments and account names.
@@ -136,7 +141,34 @@ function scanPage(only?: HTMLMediaElement) {
         .includes("nodownload")
     );
     const options = new Map<string, Choice>();
+    const streams = new Map<string, string>();
+    function playlist(raw: string, type = "") {
+      if (disabled || !video || !raw || raw.length > 8192) return false;
+      try {
+        const u = new URL(raw, document.baseURI);
+        if (
+          !/^https?:$/.test(u.protocol) ||
+          u.username ||
+          u.password ||
+          u.href.length > 8192
+        )
+          return false;
+        const kind =
+          /\.m3u8$/i.test(u.pathname) || /mpegurl/i.test(type)
+            ? "HLS"
+            : /\.mpd$/i.test(u.pathname) || /dash\+xml/i.test(type)
+              ? "DASH"
+              : "";
+        if (!kind) return false;
+        u.hash = "";
+        if (streams.size < 24) streams.set(u.href, kind);
+        return true;
+      } catch {
+        return false;
+      }
+    }
     function add(raw: string, tag: Element) {
+      if (playlist(raw, tag.getAttribute("type") || "")) return;
       const u = direct(raw, tag.getAttribute("type") || "");
       if (!u || disabled) return;
       const current = raw === el.currentSrc;
@@ -176,13 +208,58 @@ function scanPage(only?: HTMLMediaElement) {
         }
       }
     }
+    const post = currentPost(el);
+    if (
+      !disabled &&
+      video &&
+      !post &&
+      !streams.size &&
+      (!options.size || el.currentSrc?.startsWith("blob:"))
+    ) {
+      // Blob players fetch a real playlist or file through XHR/fetch. Never
+      // hand the blob, media fragments, session headers or keys to the host.
+      const recent = (performance.getEntriesByType?.("resource") || []).slice(
+        -350,
+      ) as (PerformanceResourceTiming & { contentType?: string })[];
+      const resources = [
+        ...history,
+        ...recent
+          .filter((e) => !since || e.startTime >= since)
+          .map((e) => ({ url: e.name, type: e.contentType || "" })),
+      ];
+      for (const r of resources) playlist(r.url, r.type);
+      if (!streams.size && !options.size) {
+        for (const r of resources) {
+          const u = direct(r.url, r.type);
+          if (
+            !u ||
+            (!/\.(mp4|webm|m4v|mov|ogv)$/i.test(u.pathname) &&
+              !/^video\/(?:mp4|webm)(?:;|$)/i.test(r.type)) ||
+            /(?:^|[\/_.-])(?:init|segment|chunk|frag|part|seg)(?:[._-]?\d+)?[._-]/i.test(
+              u.pathname,
+            ) ||
+            /(?:^|\/)\d+\.(?:mp4|webm)$/i.test(u.pathname)
+          )
+            continue;
+          if (options.size < 12) options.set(u.href, choice(u, true));
+        }
+      }
+    }
+    let manifests = Array.from(streams, ([url, kind]) => ({ url, kind }));
+    const roots = manifests.filter(
+      (s) =>
+        s.kind === "DASH" ||
+        /\/(?:master[^/]*|manifest)\.m3u8$/i.test(new URL(s.url).pathname),
+    );
+    if (roots.length) manifests = roots;
     const choices = [...options.values()].sort((a, b) => b.height - a.height);
     const unavailable = disabled
       ? "No direct download from this player. Use a file the publisher offers."
       : "No direct file exposed by this player. Check the site’s download options.";
     return {
       kind,
-      post: currentPost(el),
+      post,
+      streams: manifests,
       title,
       choices,
       unavailable: choices.length ? "" : unavailable,
@@ -254,6 +331,105 @@ function scanPage(only?: HTMLMediaElement) {
         .slice(0, 108)
     : "";
   return { players, links, site, nasa, words };
+}
+
+async function streamPicker(
+  streams: { url: string; kind: string }[],
+  box: HTMLElement,
+  current: (url: string) => boolean,
+  layout: () => void,
+) {
+  const source = document.createElement("select"),
+    choices = document.createElement("div"),
+    note = document.createElement("p");
+  source.setAttribute("aria-label", "Stream source");
+  streams.forEach((s, i) =>
+    source.add(
+      new Option(
+        s.kind +
+          " · " +
+          new URL(s.url).hostname +
+          (streams.length > 1 ? " · " + (i + 1) : ""),
+        String(i),
+      ),
+    ),
+  );
+  box.replaceChildren(source, choices, note);
+  let revision = 0;
+  async function read() {
+    const n = ++revision;
+    const { url } = streams[source.selectedIndex];
+    note.textContent = "Checking public video qualities…";
+    choices.replaceChildren();
+    layout();
+    const result = await chrome.runtime
+      .sendMessage({ action: "streamFiles", url })
+      .catch(() => null);
+    if (n !== revision || !box.isConnected) return;
+    if (!Array.isArray(result?.choices) || !result.choices.length) {
+      note.textContent =
+        result?.error || "No compatible public stream was found.";
+      layout();
+      return;
+    }
+    const row = document.createElement("div"),
+      send = document.createElement("button");
+    row.className = "qualities";
+    send.className = "primary";
+    send.textContent = "Send to RangeDesk";
+    let height = 0,
+      bytes = 0,
+      audioOnly = false;
+    function option(item: { height: number; bytes: number }, sound = false) {
+      const button = document.createElement("button");
+      button.textContent = sound
+        ? "Audio only · MP3"
+        : item.height
+          ? (item.height === 2160 ? "4K · " : "") + item.height + "p"
+          : "Original";
+      button.onclick = () => {
+        height = item.height;
+        bytes = item.bytes;
+        audioOnly = sound;
+        for (const b of row.children)
+          b.setAttribute("aria-pressed", String(b === button));
+        note.textContent = sound
+          ? "Extract audio as MP3"
+          : item.bytes
+            ? "MP4 · ≈ " + (item.bytes / 1048576).toFixed(1) + " MiB"
+            : "MP4 · Size unknown";
+      };
+      row.append(button);
+      return button;
+    }
+    const first = option(result.choices[0]);
+    for (const item of result.choices.slice(1)) option(item);
+    option(result.choices[result.choices.length - 1], true);
+    first.click();
+    send.onclick = async (event) => {
+      if (!event.isTrusted || send.disabled) return;
+      if (!current(url)) {
+        note.textContent = "Player changed. Reopen this menu.";
+        return;
+      }
+      send.disabled = true;
+      const result = await chrome.runtime
+        .sendMessage({ action: "streamSend", url, height, audioOnly, bytes })
+        .catch(() => null);
+      if (n !== revision) return;
+      if (result?.ok) send.textContent = "Sent to RangeDesk ✓";
+      note.textContent = result?.ok
+        ? "Review in RangeDesk."
+        : "Check the desktop app and Chrome setup.";
+      send.disabled = !!result?.ok;
+    };
+    choices.append(row, send);
+    layout();
+  }
+  source.onchange = (event) => {
+    if (event.isTrusted) void read();
+  };
+  await read();
 }
 
 type PublicFile = {

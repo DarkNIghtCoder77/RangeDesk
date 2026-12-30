@@ -83,9 +83,11 @@ export function Progress({ j }: { j: Job }) {
   const percent =
     j.state === "completed"
       ? 100
-      : j.size && j.size !== "0"
-        ? Number((BigInt(j.bytes) * 100n) / BigInt(j.size))
-        : null;
+      : j.stream_total
+        ? Math.floor((100 * (j.stream_done || 0)) / j.stream_total)
+        : j.size && j.size !== "0"
+          ? Number((BigInt(j.bytes) * 100n) / BigInt(j.size))
+          : null;
   return (
     <div className="progress">
       <progress

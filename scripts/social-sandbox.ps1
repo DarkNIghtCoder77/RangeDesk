@@ -1,5 +1,5 @@
 # Explicit network integration test. The test registers a native host only in a temporary Windows Sandbox.
-param([string]$ChromeFolder="$env:LOCALAPPDATA\ms-playwright\chromium-1208\chrome-win64",[switch]$Uhd,[switch]$Setup,[switch]$Mixed,[switch]$Quick,[switch]$LiveAudio,[switch]$LiveWeb)
+param([string]$ChromeFolder="$env:LOCALAPPDATA\ms-playwright\chromium-1208\chrome-win64",[switch]$Uhd,[switch]$Setup,[switch]$Mixed,[switch]$Quick,[switch]$LiveAudio,[switch]$LiveWeb,[switch]$Streams)
 $ErrorActionPreference='Stop'
 New-Item -Force -ItemType Directory -Path .scratch,artifacts/social-tests,.tools | Out-Null
 $id=[guid]::NewGuid().ToString()
@@ -10,7 +10,8 @@ Write-Output "Browser test results $outputDir"
 $driver=python -c "from pathlib import Path; import playwright; print(Path(playwright.__file__).parent/'driver')"
 if($LASTEXITCODE){throw 'Install Python Playwright first'}
 Copy-Item -LiteralPath "$driver\node.exe",scripts/social-guest.cjs -Destination $inputDir.FullName
-if($LiveAudio -or $LiveWeb){
+if($LiveAudio -or $LiveWeb -or $Streams){
+ if($Streams){Copy-Item -LiteralPath scripts/stream-guest.cjs -Destination $inputDir.FullName}
  $ffmpeg=python -c "import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())"
  Copy-Item -LiteralPath $ffmpeg -Destination (Join-Path $inputDir.FullName "ffmpeg.exe")
  Copy-Item -LiteralPath scripts/live-guest.cjs -Destination $inputDir.FullName
@@ -38,8 +39,12 @@ if($LASTEXITCODE){throw 'Video helper not staged'}
 Copy-Item -LiteralPath .tools/video-helper -Destination (Join-Path $inputDir.FullName 'video-helper') -Recurse
 if(!$Mixed){
  $tar=Join-Path $env:SystemRoot 'System32\tar.exe'
- & $tar -cf (Join-Path $inputDir.FullName "chrome-test.tar") -C $ChromeFolder .
- if($LASTEXITCODE){throw 'Check Chrome for Testing folder'}
+ if($Streams -and !(Test-Path -LiteralPath $ChromeFolder) -and (Test-Path -LiteralPath '.tools/chrome-test.tar')){
+   Copy-Item -LiteralPath '.tools/chrome-test.tar' -Destination $inputDir.FullName
+ }else{
+   & $tar -cf (Join-Path $inputDir.FullName "chrome-test.tar") -C $ChromeFolder .
+   if($LASTEXITCODE){throw 'Check Chrome for Testing folder'}
+ }
  & $tar -cf (Join-Path $inputDir.FullName "playwright.tar") -C $driver package
  if($LASTEXITCODE){throw 'Check Playwright installation'}
 }
@@ -80,6 +85,12 @@ try{
  wsb.exe exec --id $id -r ExistingLogin -c 'C:\TestInput\node.exe C:\TestInput\social-guest.cjs' --raw
  $report=Get-Content -LiteralPath (Join-Path $outputDir.FullName 'result.log') -Raw
  Write-Output $report
+ if($Streams){
+   if($report -notmatch "PASS stream player"){throw "Incomplete stream test"}
+   $dest=New-Item -ItemType Directory -Force -Path artifacts/stream-tests
+   Get-ChildItem -LiteralPath $outputDir.FullName -File -Filter '*.png' | Copy-Item -Destination $dest.FullName
+   return
+ }
  if($LiveAudio -or $LiveWeb){
    $label=if($LiveWeb){"web"}else{"audio"}
    if($LiveAudio -and (Get-ChildItem -LiteralPath $outputDir.FullName -File -Filter "*.mp3")){

@@ -56,6 +56,43 @@ function page(markup, url = "https://media.example/watch") {
   );
   return dom.window;
 }
+test("blob player picks the manifest instead of rendering segment links", () => {
+  const w = page('<video src="blob:https://media.example/vid"></video>');
+  const v = w.document.querySelector("video");
+  const root = "https://cdn.example/master.m3u8?token=public";
+  const assets = [
+    root,
+    "https://cdn.example/v/low.m3u8",
+    "https://cdn.example/seg-2.mp4",
+    "https://cdn.example/init.mp4",
+    "https://cdn.example/track.m4s",
+  ].map((url) => ({ url, type: "" }));
+  const result = w.scan(v, assets).players[0];
+  assert.equal(result.streams.length, 1);
+  assert.equal(result.streams[0].url, root);
+  assert.equal(result.choices.length, 0);
+  assert.equal(w.scan(v, assets.slice(2)).players[0].choices.length, 0);
+  const dash = w.scan(v, [
+    { url: "https://cdn.example/manifest", type: "application/dash+xml" },
+  ]).players[0];
+  assert.equal(dash.streams[0].kind, "DASH");
+  v.setAttribute("controlsList", "nodownload");
+  assert.equal(w.scan(v, assets).players[0].streams.length, 0);
+  w.close();
+});
+test("protected players and credential-bearing streams are excluded", () => {
+  const w = page(
+    '<video src="https://user:secret@cdn.example/main.mpd"></video><video><source type="application/x-mpegURL" src="/playlist"></video>',
+  );
+  const players = w.scan().players;
+  assert.equal(players[0].streams.length, 0);
+  assert.equal(players[1].streams[0].kind, "HLS");
+  Object.defineProperty(w.document.querySelectorAll("video")[1], "mediaKeys", {
+    value: {},
+  });
+  assert.equal(w.scan().players[1].streams.length, 0);
+  w.close();
+});
 test("public player IDs are specific to a post and drop tracking, account and share parameters", () => {
   for (const [href, expected] of [
     [

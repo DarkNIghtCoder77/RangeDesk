@@ -63,13 +63,18 @@ export function Review({
   refresh: () => Promise<void>;
 }) {
   const inBrowser = !!request.browserManaged;
-  const original =
-    request.browserName || request.suggestedName || fileName(request.url);
+  const stream = request.streamHeight !== undefined;
+  const original = stream
+    ? new URL(request.url).hostname +
+      " - " +
+      (request.streamHeight ? request.streamHeight + "p" : "Original") +
+      ".mp4"
+    : request.browserName || request.suggestedName || fileName(request.url);
   const [audio, setAudio] = useState(!!request.audioOnly);
   const [changed, rename] = useState<string | null>(null);
   const [sound, renameAudio] = useState<string | null>(null);
   const info = useFileInfo(
-    request.browserName
+    request.browserName || stream
       ? ""
       : audio && request.audioUrl
         ? request.audioUrl
@@ -122,7 +127,8 @@ export function Review({
           ? mp3Name(name)
           : request.audioUrl
             ? name.replace(/\.(webm|mp4)$/i, "") + suffix
-            : !changed &&
+            : !stream &&
+                !changed &&
                 !request.browserName &&
                 !request.suggestedName &&
                 !info.name
@@ -130,6 +136,7 @@ export function Review({
               : name;
         await api.add({
           request_id: request.requestId,
+          stream_height: request.streamHeight,
           youtube_id: request.youtubeId,
           folder: destination,
           category: kind,
@@ -181,6 +188,7 @@ export function Review({
           host={host}
           video={video && !audio}
           bytes={info.bytes}
+          estimate={stream}
           source={audio || !!request.suggestedName}
         />
         {inBrowser ? (

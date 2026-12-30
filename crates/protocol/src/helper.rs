@@ -4,6 +4,7 @@ use std::io;
 pub enum Lookup {
     PublicVideo,
     BatchFile,
+    Stream,
 }
 pub fn lookup(page: &str, kind: Lookup) -> io::Result<Vec<u8>> {
     lookup_while(page, kind, || true)
@@ -12,8 +13,9 @@ pub fn lookup_while(page: &str, kind: Lookup, active: impl Fn() -> bool) -> io::
     let (script, max_len) = match kind {
         Lookup::PublicVideo => ("video.py", super::MAX),
         Lookup::BatchFile => ("discover.py", 1024 * 1024),
+        Lookup::Stream => ("streams.py", 16 * 1024 * 1024),
     };
-    if page.len() > 8192 {
+    if page.len() > if script == "streams.py" { 16384 } else { 8192 } {
         return Err(io::ErrorKind::InvalidInput.into());
     }
     use std::{

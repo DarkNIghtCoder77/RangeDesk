@@ -76,6 +76,9 @@ pub struct Job {
     pub youtube_status: u16,
     pub resumed_bytes: String,
     pub paired: bool,
+    pub stream_height: Option<u32>,
+    pub stream_done: usize,
+    pub stream_total: usize,
     pub audio_only: bool,
     pub source_webm: bool,
     pub track_sizes: [u64; 2],
@@ -99,7 +102,7 @@ impl Job {
         ))
     }
     fn clean_tracks(&self) {
-        if !self.paired || Uuid::parse_str(&self.id).is_err() {
+        if (!self.paired && self.stream_height.is_none()) || Uuid::parse_str(&self.id).is_err() {
             return;
         }
         for i in 0..2 {
@@ -128,6 +131,7 @@ impl Job {
 #[derive(Deserialize, Default, Clone)]
 #[serde(default)]
 pub struct Draft {
+    pub stream_height: Option<u32>,
     pub youtube_id: String,
     pub audio_only: bool,
     pub audio_url: String,
@@ -179,6 +183,20 @@ pub struct Engine {
     closing: std::sync::atomic::AtomicBool,
 }
 impl Engine {
+    pub fn background_status(&self) -> (usize, u64) {
+        self.data
+            .lock()
+            .unwrap()
+            .jobs
+            .iter()
+            .filter(|j| j.active() || (j.state == "queued" && !j.held))
+            .fold((0, 0), |(count, rate), j| {
+                (count + 1, rate.saturating_add(j.speed))
+            })
+    }
+    pub fn has_background_work(&self) -> bool {
+        self.background_status().0 > 0
+    }
     pub fn open(root: &Path, notify: impl Fn(&Job) + Send + Sync + 'static) -> Result<Arc<Self>> {
         fs::create_dir_all(root).map_err(disk)?;
         let store = Store::open(&root.join("history.sqlite"))?;
@@ -345,6 +363,14 @@ impl Engine {
     pub fn add(self: &Arc<Self>, mut draft: Draft) -> Result<Job> {
         let url = validate(&draft.url)?;
         let paired = !draft.audio_url.is_empty();
+        if let Some(h) = draft.stream_height
+            && (h > 8640
+                || paired
+                || !draft.youtube_id.is_empty()
+                || !draft.audio_only && !draft.name.to_ascii_lowercase().ends_with(".mp4"))
+        {
+            return Err("Use an MP4 file for this video stream.".into());
+        }
         if draft.audio_only
             && (paired
                 || !draft.expected.trim().is_empty()
@@ -421,6 +447,7 @@ impl Engine {
             folder,
             host: url.host_str().unwrap().to_string(),
             protected,
+            stream_height: draft.stream_height,
             youtube_id: draft.youtube_id,
             audio_url: draft.audio_url,
             paired,
@@ -458,6 +485,9 @@ impl Engine {
             let terminal = e.edit(&j.id, |row| {
                 row.speed = 0;
                 row.retry_at = 0;
+                if outcome.is_err() && row.stream_height.is_some() {
+                    row.bytes = row.track_sizes.iter().sum::<u64>().to_string();
+                }
                 if outcome.is_err() && (!row.etag.is_empty() || row.paired) {
                     // In-flight bytes are not reusable until a validated range is synced.
                     row.bytes = row.saved_bytes().to_string();
@@ -573,7 +603,9 @@ impl Engine {
                 return Err("The file changed. Choose Restart to start cleanly.".into());
             }
             if restart {
-                if j.paired {
+                if j.paired || j.stream_height.is_some() {
+                    j.stream_done = 0;
+                    j.stream_total = 0;
                     for i in 0..2 {
                         let p = j.track_path(i);
                         if p.try_exists().map_err(disk)? {

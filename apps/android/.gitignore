@@ -1,0 +1,14 @@
+.local/
+.gradle/
+local.properties
+**/build/
+*.apk
+*.jks
+*.keystore
+*.p12
+*.dpapi
+output/
+*.idsig
+__pycache__/
+.idea/
+*.iml

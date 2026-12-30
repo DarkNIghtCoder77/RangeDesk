@@ -13,6 +13,34 @@ async ([folder,base])=>{
  }
  try{
  if(base==="inspect-history")return
+ if(base==="stream-background"){
+   if((await list()).length)throw Error("Use a fresh stream QA folder")
+   const start=(url,name,stream_height)=>call("add_download",{draft:{url,folder,name,stream_height}})
+   const a=await start("https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_ts/master.m3u8","apple.mp4",270)
+   const b=await start("https://download.tsi.telecom-paristech.fr/gpac/DASH_CONFORMANCE/TelecomParisTech/mp4-live/mp4-live-mpd-AV-NBS.mpd","gpac.mp4",360)
+   const sleep=()=>new Promise(r=>setTimeout(r,400))
+   let checkpoint=0,closed=false
+   for(let i=0;i<600;i++){
+     const jobs=await list()
+     const row=jobs.find(j=>j.id===a.id)
+     const failure=jobs.find(j=>["needs_action","failed"].includes(j.state))
+     if(failure)throw Error(failure.name+" "+failure.error)
+     if(!checkpoint&&row.stream_done>=8&&row.state==="downloading"){
+       await call("pause_download",{id:a.id})
+       await wait(a.id,j=>j.state==="paused")
+       checkpoint=Number((await list()).find(j=>j.id===a.id).bytes)
+       await call("resume_download",{id:a.id,restart:false,url:null})
+       await call("smoke_result",{report:"close-main"})
+       closed=true
+     }
+     if(jobs.every(j=>j.state==="completed")){
+       await call("smoke_result",{report:JSON.stringify({closed,checkpoint,jobs})})
+       return
+     }
+     await sleep()
+   }
+   throw Error("Stream transfer timed out")
+ }
  if(base==="live-guest"){
    if(!/^C:\\rd\\profile$/i.test(folder)||(await list()).length)throw Error("Requires empty guest profile")
    const prefs=await call("preferences")

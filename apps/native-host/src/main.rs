@@ -64,6 +64,20 @@ fn main() {
         })
         .unwrap_or_default();
     if let Ok(r) = &request
+        && r.stream_lookup()
+    {
+        use rangedesk_protocol::helper::{Lookup, lookup};
+        let query = serde_json::json!({"url":r.url}).to_string();
+        let mut result = lookup(&query, Lookup::Stream)
+            .ok()
+            .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
+            .filter(|v| v.is_object() && v.to_string().len() < rangedesk_protocol::MAX - 128)
+            .unwrap_or_else(|| serde_json::json!({"error":"Unable to check this playlist."}));
+        result["requestId"] = id.into();
+        let _ = write(io::stdout().lock(), result.to_string().as_bytes());
+        return;
+    }
+    if let Ok(r) = &request
         && r.public_lookup()
     {
         let mut result =

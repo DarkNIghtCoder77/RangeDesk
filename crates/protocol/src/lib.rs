@@ -34,6 +34,8 @@ pub struct Proposal {
     pub audio_url: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub youtube_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stream_height: Option<u32>,
     #[serde(default)]
     pub audio_only: bool,
     #[serde(default)]
@@ -49,6 +51,14 @@ impl Proposal {
     pub fn valid(&self) -> bool {
         self.valid_envelope()
             && self.kind == "propose_download"
+            && self.stream_height.is_none_or(|h| {
+                h <= 8640
+                    && self.video
+                    && self.audio_url.is_none()
+                    && self.youtube_id.is_none()
+                    && self.suggested_name.is_none()
+                    && self.browser_name.is_none()
+            })
             && self.youtube_id.as_deref().is_none_or(|id| {
                 youtube_id(id)
                     && youtube_media(&self.url)
@@ -117,6 +127,9 @@ impl Proposal {
             .any(|prefix| self.url.starts_with(prefix))
             && self.valid_envelope()
     }
+    pub fn stream_lookup(&self) -> bool {
+        self.kind == "resolve_stream" && self.valid_envelope()
+    }
     fn valid_envelope(&self) -> bool {
         self.version == 1
             && self.url.len() <= 8192
@@ -167,6 +180,7 @@ fn malformed() {
         suggested_name: None,
         audio_url: None,
         youtube_id: None,
+        stream_height: None,
         video: false,
         source_bytes: None,
         browser_name: None,

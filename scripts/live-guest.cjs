@@ -72,6 +72,16 @@ module.exports = async function ({
   try {
     await check("ready");
     await wait(1400);
+    if (fs.existsSync(input + "stream-guest.cjs"))
+      return await require("./stream-guest.cjs")({
+        ctx,
+        folder,
+        ff,
+        out,
+        begin,
+        check,
+        log,
+      });
     if (web)
       return await require("./web-guest.cjs")({
         ctx,

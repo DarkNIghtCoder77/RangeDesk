@@ -21,6 +21,41 @@
     })
     .catch(() => {});
   function start() {
+    let page = location.href,
+      since = 0;
+    const resources: { url: string; type: string }[] = [];
+    function resetPage() {
+      if (page !== location.href) {
+        resources.length = 0;
+        page = location.href;
+        since = performance.now();
+      }
+    }
+    const requests =
+      typeof PerformanceObserver === "undefined"
+        ? null
+        : new PerformanceObserver((batch) => {
+            resetPage();
+            for (const entry of batch.getEntries()) {
+              const type =
+                (entry as PerformanceResourceTiming & { contentType?: string })
+                  .contentType || "";
+              if (
+                entry.name.length > 8192 ||
+                !(
+                  /mpegurl|dash\+xml|video\/(?:mp4|webm)/i.test(type) ||
+                  /\.(mpd|m3u8|mp4|webm|mov|m4v)(?:[?#]|$)/i.test(entry.name)
+                )
+              )
+                continue;
+              if (
+                resources.length < 80 &&
+                !resources.some((r) => r.url === entry.name)
+              )
+                resources.push({ url: entry.name, type });
+            }
+          });
+    requests?.observe({ type: "resource", buffered: true });
     const root = document.createElement("rangedesk-download");
     root.style.cssText =
       "all:initial!important;position:fixed!important;inset:0!important;z-index:2147483646!important;pointer-events:none!important;display:block!important";
@@ -62,7 +97,8 @@
           close();
           return;
         }
-        const scan = scanPage(el);
+        resetPage();
+        const scan = scanPage(el, resources, since);
         const player = scan.players[0];
         panel.hidden = false;
         button.setAttribute("aria-expanded", "true");
@@ -78,6 +114,27 @@
           const current = () =>
             el.isConnected && scanPage(el).players[0]?.post === post;
           void publicPicker(post, content, current, layout);
+          layout();
+          return;
+        }
+        if (player.streams?.length) {
+          const content = document.createElement("div");
+          panel.append(content);
+          heading.textContent = "RangeDesk · " + player.streams[0].kind;
+          const source = el.currentSrc;
+          const opened = location.href;
+          void streamPicker(
+            player.streams,
+            content,
+            (url) =>
+              el.isConnected &&
+              opened === location.href &&
+              el.currentSrc === source &&
+              !!scanPage(el, resources, since).players[0].streams?.some(
+                (s) => s.url === url,
+              ),
+            layout,
+          );
           layout();
           return;
         }
@@ -97,7 +154,9 @@
             const url = player.choices[audioOnly ? 0 : pick.selectedIndex]?.url;
             if (
               !url ||
-              !scanPage(el).players[0].choices.some((c) => c.url === url)
+              !scanPage(el, resources, since).players[0].choices.some(
+                (c) => c.url === url,
+              )
             ) {
               note.textContent = "Source changed. Reopen this menu.";
               return;
@@ -197,6 +256,21 @@
             document.querySelectorAll<HTMLMediaElement>("video,audio"),
           ).slice(0, 40),
         );
+        function shadows(root: Document | ShadowRoot, depth: number) {
+          if (depth > 3 || nodes.size >= 40) return;
+          let visited = 0;
+          for (const el of root.querySelectorAll("*")) {
+            if (++visited > 1800) break;
+            if (!el.shadowRoot) continue;
+            changes.observe(el.shadowRoot, { childList: true, subtree: true });
+            for (const player of el.shadowRoot.querySelectorAll<HTMLMediaElement>(
+              "video,audio",
+            ))
+              if (nodes.size < 40) nodes.add(player);
+            shadows(el.shadowRoot, depth + 1);
+          }
+        }
+        shadows(document, 0);
         for (const [el, wrap] of slots)
           if (!nodes.has(el)) {
             observer.unobserve(el);
@@ -225,6 +299,8 @@
       if (msg?.action === "stop-overlay") stop();
     }
     function stop() {
+      requests?.disconnect();
+      resources.length = 0;
       changes.disconnect();
       observer.disconnect();
       cancelAnimationFrame(frame);

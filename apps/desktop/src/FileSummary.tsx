@@ -80,12 +80,14 @@ export function FileSummary({
   video = false,
   bytes,
   source = false,
+  estimate = false,
 }: {
   name: string;
   host: string;
   video?: boolean;
   bytes?: string | null;
   source?: boolean;
+  estimate?: boolean;
 }) {
   const ext = name.match(/\.([a-zA-Z0-9]{1,10})$/)?.[1]?.toUpperCase() || "";
   const kind = category(name);
@@ -147,7 +149,9 @@ export function FileSummary({
           ? "Checking size…"
           : bytes === null
             ? "Size unknown"
-            : (source ? "Source · " : "") + size(bytes)}
+            : (source ? "Source · " : "") +
+              (estimate ? "≈ " : "") +
+              size(bytes)}
       </b>
     </div>
   );

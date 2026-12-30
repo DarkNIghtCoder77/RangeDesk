@@ -51,6 +51,7 @@ pub struct Preferences {
     pub folder: String,
     pub theme: String,
     pub tray: bool,
+    pub background: bool,
     pub notify: bool,
     pub browser: bool,
 }
@@ -63,6 +64,7 @@ impl Default for Preferences {
             folder: String::new(),
             theme: "system".into(),
             tray: false,
+            background: true,
             notify: false,
             browser: false,
         }

@@ -1,5 +1,18 @@
 # RangeDesk verification
 
+## Background downloads and streams in v0.1.13
+
+The Windows Sandbox tests used an instrumented desktop build and Chrome for Testing. Both public players exposed playlists during playback. Each menu offered 1080p. The test selected smaller formats, closed the tab and decoded the complete ten-minute files. A separate check of the packaged Windows helper found the same six HLS and four DASH qualities.
+
+| Player | Test selection | Completed download | Decoded video and audio |
+| --- | --- | --- | --- |
+| [hls.js with Apple's sample](screenshots/v0.1.13/HLS-qualities.png) | [270p](screenshots/v0.1.13/HLS-review.png) | [201 pieces](screenshots/v0.1.13/HLS-complete.png) | 18,000 frames, stereo, peak −2.9 dB |
+| [DASH-IF with GPAC's sample](screenshots/v0.1.13/DASH-qualities.png) | [360p](screenshots/v0.1.13/DASH-review.png) | [126 pieces](screenshots/v0.1.13/DASH-complete.png) | 15,000 frames, mono, peak −1.0 dB |
+
+A separate Windows test closed the main window during HLS playback capture, then paused and resumed the transfer with 2,272,356 bytes saved. [Background settings and format limits](browser-setup.md#background-downloads-and-custom-players)
+
+On the Android 17 emulator, the signed Android 0.1.4 APK finished a 91.1 MB HLS file with the launcher in front. A separate debug installation tested notification controls and finished a 720p transfer while the screen was off. Both files decoded with stereo audio. [See the screenshots, speeds and test conditions](../apps/android/TESTING.md).
+
 ## YouTube recovery in v0.1.12
 
 The Windows installer and portable edition each ran in a fresh Windows Sandbox with Chrome for Testing. Both used the [same public USGS video](https://www.youtube.com/watch?v=tLzsNOh6w3Q). The extension selected 1920 × 1080, the highest available resolution in both signed-out sessions. The installer used the bundled extension and the portable app used the separate Chrome extension ZIP.

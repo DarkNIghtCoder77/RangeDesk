@@ -2,7 +2,7 @@
 
 ## Chrome
 
-1. Install RangeDesk 0.1.12 or extract the complete portable ZIP to a permanent private folder. Leave the app, native host, video-helper and extension folders together.
+1. Install RangeDesk 0.1.13 or extract the complete portable ZIP to a permanent private folder. Leave the app, native host, video-helper and extension folders together.
 2. In RangeDesk, choose **Add to Chrome** on the toolbar. Click the blue **Add to Chrome** button. RangeDesk registers its native helper for this Windows account, enables proposals, copies the extension folder path and opens Chrome. If automatic copying is unavailable, click **Copy path**.
 3. Go to `chrome://extensions` if needed. Turn on **Developer mode** in the upper right. Click **Load unpacked**, paste the copied path with **Ctrl+V** in the folder dialog and choose **Select Folder**. The folder must contain manifest.json. Check the blue switch on the RangeDesk card. Chrome requires this step for an unpublished development extension. The setup panel includes screenshots of each step. See [Chrome's guide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked).
 4. On a web page, click the extension. **Media** lists video and audio files. Select an available quality, click **Download**, then review the file in RangeDesk. **Page links** lists up to 250 links for review in batches of up to 64. The browser's usual download command remains available.
@@ -24,6 +24,14 @@ Select the folder that contains `manifest.json`. Check that the RangeDesk switch
 
 The expected Chrome extension ID is `hjjlgjlmalcindkplmhknmeoidfpjfem`. No manual ID entry is needed. If the browser cannot send a link, open the app, repeat **Add to Chrome** and reload the extension.
 
+## Background downloads and custom players
+
+Start playback, then choose **↓ Download** on the player. For public HLS or DASH streams, the extension shows source hosts and available resolutions. Select a quality, choose **Send to RangeDesk**, and review the estimate and destination. Select **Start** before closing the browser tab. RangeDesk can then save and combine the tracks independently. The amount shown with ≈ is based on the advertised bitrate.
+
+Closing the main window during a download sends RangeDesk to the Windows system tray by default. Click the tray icon to reopen it. Right-click and choose **Exit and checkpoint downloads** to stop the app. Settings → General has separate options for background downloads and keeping the app in the tray when idle. Downloads need an awake computer with network access.
+
+The extension uses player sources and the page's resource timing entries. A player can display a temporary blob address while it fetches a real playlist. When a page loads several videos or ads, confirm that you picked the right source. RangeDesk supports finite unencrypted HLS and single-period DASH clips with compatible AVC and AAC tracks. Some layouts, encrypted media, live broadcasts, and sources requiring account cookies or special request headers are unavailable.
+
 ## Download links
 
 Click a direct file link such as an EXE, PDF or ZIP to open a separate confirmation window. Check the file type, name, destination and size. **Start** begins the download, **Download later** queues it, and **Cancel** discards it. If more links arrive, review each in turn. **Size unknown** means the server did not provide a usable length. A **Source** size describes the input before conversion.
@@ -38,7 +46,7 @@ Hold Ctrl while clicking, or turn off **Open download links in RangeDesk** to le
 
 ## Video sources
 
-Reload the extension in the browser after upgrading, then reload any open video tabs. Check that the extension manager shows 0.1.12. When switching between installations, reconnect the desktop and load the matching unpacked extension.
+Reload the extension in the browser after upgrading, then reload any open video tabs. Check that the extension manager shows 0.1.13. When switching between installations, reconnect the desktop and load the matching unpacked extension.
 
 Open an individual public YouTube video or Short, Facebook video or Reel, or Instagram post or Reel. Click **↓ Download** on the player, select a resolution or **Audio only · MP3**, and choose **Send to RangeDesk**. If player buttons are disabled, open the extension and click **Show video qualities**. Review the destination and approve the download in the desktop app. No pasted link, catalog search or separate Python installation is needed.
 
@@ -46,7 +54,7 @@ The menu lists verified sizes, with the highest quality selected. Labels use the
 
 Double-click the download to view the transfer rate and active connections. Choose **Pause** to keep the saved portions of both tracks, then **Resume** to continue, even after closing and reopening RangeDesk. Keep the temporary files in the destination folder.
 
-New YouTube jobs can [refresh expired media links automatically](using-rangedesk.md#automatic-youtube-recovery). Update both the desktop app and extension to 0.1.12 so the app receives the public video ID. **Refresh URL** remains available for single-file downloads.
+New YouTube jobs can [refresh expired media links automatically](using-rangedesk.md#automatic-youtube-recovery). Update both the desktop app and extension to 0.1.13 so the app receives the public video ID. **Refresh URL** remains available for single-file downloads.
 
 For older files with playback problems, click **Repair video** and choose the original. The app creates a separate compatible MP4 in the same folder. If a track is missing, download the original post again.
 

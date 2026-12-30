@@ -169,6 +169,14 @@ fn smoke_dir() -> Option<PathBuf> {
 fn smoke_result(app: AppHandle, report: String) {
     #[cfg(debug_assertions)]
     if let Some(root) = smoke_dir() {
+        if std::env::var("RANGEDESK_SOURCE").as_deref() == Ok("stream-background")
+            && report == "close-main"
+        {
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.close();
+            }
+            return;
+        }
         if std::env::var("RANGEDESK_SOURCE").as_deref() == Ok("live-guest")
             && report.starts_with("live-")
         {
@@ -274,7 +282,14 @@ fn main() {
             if w.label() == "main"
                 && let tauri::WindowEvent::CloseRequested { api, .. } = event
             {
-                if w.state::<Arc<Engine>>().preferences().tray {
+                let engine = w.state::<Arc<Engine>>();
+                let prefs = engine.preferences();
+                let keep_running = if engine.has_background_work() {
+                    prefs.background
+                } else {
+                    prefs.tray
+                };
+                if keep_running {
                     api.prevent_close();
                     let _ = w.hide();
                 } else if w
@@ -308,9 +323,11 @@ fn main() {
                 }
             })?;
             let weak = Arc::downgrade(&engine);
+            let handle_for_tray = app.handle().clone();
             std::thread::spawn(move || {
                 while let Some(e) = weak.upgrade() {
                     e.tick();
+                    tray::status(&handle_for_tray, &e);
                     drop(e);
                     std::thread::sleep(std::time::Duration::from_secs(1))
                 }

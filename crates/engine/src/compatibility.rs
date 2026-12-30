@@ -202,6 +202,44 @@ fn run(mut cmd: Command, check: impl Fn() -> Result<()>) -> Result<()> {
     }
     Ok(())
 }
+pub(crate) fn join_stream(
+    j: &Job,
+    separate: bool,
+    check: impl Fn() -> Result<()>,
+) -> Result<Converted> {
+    let dir = tempfile::Builder::new()
+        .prefix(".rangedesk-stream-")
+        .tempdir_in(&j.folder)
+        .map_err(disk)?;
+    let path = dir.path().join("output.mp4");
+    let mut cmd = tool()?;
+    for i in 0..=usize::from(separate) {
+        cmd.args([
+            "-protocol_whitelist",
+            "file",
+            "-format_whitelist",
+            "mov,mpegts,aac",
+            "-i",
+        ])
+        .arg(j.track_path(i));
+    }
+    cmd.args([
+        "-map",
+        "0:v:0",
+        "-map",
+        if separate { "1:a:0" } else { "0:a:0" },
+        "-c",
+        "copy",
+        "-bsf:a",
+        "aac_adtstoasc",
+        "-movflags",
+        "+faststart",
+    ])
+    .arg(&path);
+    run(cmd, check)?;
+    probe(&path)?;
+    Ok(Converted { _dir: dir, path })
+}
 pub(crate) fn audio(path: &Path, check: impl Fn() -> Result<()>) -> Result<Converted> {
     check()?;
     let dir = tempfile::Builder::new()

@@ -31,6 +31,8 @@ vi.mock("@tauri-apps/api/event", () => ({
 const job: Job = {
   paired: false,
   track_sizes: [0, 0],
+  stream_done: 0,
+  stream_total: 0,
   id: "test",
   name: "Archive.zip",
   host: "localhost",
@@ -80,6 +82,7 @@ beforeEach(() => {
     },
     queues: [],
     tray: false,
+    background: true,
     browser: false,
     notify: false,
   });

@@ -1,5 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 export interface Job {
+  stream_done: number;
+  stream_total: number;
   paired: boolean;
   track_sizes: [number, number];
   id: string;
@@ -30,6 +32,7 @@ export interface Job {
   held: boolean;
 }
 export interface Draft {
+  stream_height?: number;
   youtube_id?: string;
   audio_only?: boolean;
   audio_url?: string;
@@ -88,6 +91,7 @@ export const api = {
       suggestedName?: string;
       youtubeId?: string;
       sourceBytes?: number;
+      streamHeight?: number;
       browserName?: string;
       browserManaged?: boolean;
       audioOnly?: boolean;
@@ -156,6 +160,7 @@ export interface Prefs {
   theme: string;
   notify: boolean;
   tray: boolean;
+  background: boolean;
   browser: boolean;
 }
 export const types: Record<string, string[]> = {

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="236" height="62" viewBox="0 0 236 62" role="img" aria-labelledby="title">
+  <title id="title">Download Android APK · Android 11+ · 50.5 MiB</title>
+  <defs>
+    <linearGradient id="bg" x2="100%" y2="100%">
+      <stop stop-color="#14763c"/>
+      <stop offset="1" stop-color="#075335"/>
+    </linearGradient>
+  </defs>
+  <rect x=".5" y=".5" width="235" height="61" rx="11" fill="url(#bg)" stroke="#8ca0bb" stroke-opacity=".35"/>
+  <g transform="translate(18 14)" fill="none" stroke="white" stroke-width="2" stroke-linecap="round">
+    <rect x="1" y="1" width="20" height="32" rx="4"/>
+    <path d="M8 5h6M9 29h4"/>
+  </g>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <text x="55" y="27" font-size="15.5" font-weight="bold" fill="white">Android APK</text>
+    <text x="55" y="45" font-size="12.5" fill="#c8fadd">Android 11+ · 50.5 MiB</text>
+  </g>
+  <path d="M211 22v12m-5-5 5 5 5-5m-12 7v3h14v-3" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -10,6 +10,20 @@ pub fn show(app: &AppHandle) {
         let _ = w.set_focus();
     }
 }
+pub fn status(app: &AppHandle, engine: &Engine) {
+    if let Some(tray) = app.tray_by_id("downloads") {
+        let (active, speed) = engine.background_status();
+        let text = if active == 0 {
+            "RangeDesk · Show downloads".to_owned()
+        } else {
+            format!(
+                "RangeDesk · {active} active or queued · {:.2} MiB/s",
+                speed as f64 / 1048576.0
+            )
+        };
+        let _ = tray.set_tooltip(Some(text));
+    }
+}
 pub fn install(app: &AppHandle) -> tauri::Result<()> {
     let open = MenuItem::with_id(app, "show", "Show downloads", true, None::<&str>)?;
     let quit = MenuItem::with_id(
@@ -20,7 +34,7 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
         None::<&str>,
     )?;
     let menu = Menu::with_items(app, &[&open, &quit])?;
-    TrayIconBuilder::new()
+    TrayIconBuilder::with_id("downloads")
         .icon(app.default_window_icon().unwrap().clone())
         .tooltip(app.package_info().name.clone())
         .menu(&menu)

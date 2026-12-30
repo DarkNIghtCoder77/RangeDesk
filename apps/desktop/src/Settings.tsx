@@ -96,9 +96,10 @@ export function Settings({
             {(
               [
                 [
-                  "tray",
-                  "Keep downloading in the tray when closing the window",
+                  "background",
+                  "Continue active and queued downloads when I close the window",
                 ],
+                ["tray", "Keep RangeDesk in the system tray even when idle"],
                 ["notify", "Notify when a file finishes"],
                 ["browser", "Allow browser extension proposals"],
               ] as const

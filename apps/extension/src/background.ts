@@ -15,6 +15,8 @@ function sendLink(
   audioOnly = false,
   video = false,
   youtubeId?: string,
+  streamHeight?: number,
+  estimate?: number,
 ): Promise<boolean> {
   try {
     const u = new URL(url);
@@ -22,7 +24,8 @@ function sendLink(
       !/^https?:$/.test(u.protocol) ||
       u.username ||
       u.password ||
-      /\.(m3u8|mpd|m4s)$/i.test(u.pathname) ||
+      (streamHeight === undefined && /\.(m3u8|mpd)$/i.test(u.pathname)) ||
+      /\.(m4s|ts|cmfv|cmfa)$/i.test(u.pathname) ||
       url.length > 8192
     )
       return Promise.resolve(false);
@@ -38,6 +41,10 @@ function sendLink(
         type: "propose_download",
         requestId,
         url,
+        ...(streamHeight !== undefined ? { streamHeight } : {}),
+        ...(estimate && estimate > 0 && Number.isSafeInteger(estimate)
+          ? { sourceBytes: estimate }
+          : {}),
         ...(file
           ? {
               suggestedName: file.name,
@@ -143,6 +150,55 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
       message.ignore === true,
     );
     return false;
+  }
+  if (message?.action === "streamFiles" || message?.action === "streamSend") {
+    if (
+      !(popup || (sender.tab && /^https?:\/\//i.test(sender.url || ""))) ||
+      typeof message.url !== "string" ||
+      message.url.length > 8192
+    )
+      return false;
+    try {
+      const u = new URL(message.url);
+      if (!/^https?:$/.test(u.protocol) || u.username || u.password)
+        return false;
+    } catch {
+      return false;
+    }
+    if (message.action === "streamSend") {
+      if (
+        !Number.isInteger(message.height) ||
+        message.height < 0 ||
+        message.height > 8640
+      )
+        return false;
+      void sendLink(
+        message.url,
+        undefined,
+        message.audioOnly === true,
+        true,
+        undefined,
+        message.height,
+        message.bytes,
+      ).then((ok) => reply({ ok }));
+      return true;
+    }
+    const requestId = crypto.randomUUID();
+    chrome.runtime.sendNativeMessage(
+      hostName,
+      { version: 1, type: "resolve_stream", requestId, url: message.url },
+      (result) => {
+        if (chrome.runtime.lastError || result?.requestId !== requestId) {
+          reply({
+            error:
+              "Install the latest RangeDesk desktop and check Chrome setup.",
+          });
+          return;
+        }
+        reply({ choices: result.choices, error: result.error });
+      },
+    );
+    return true;
   }
   if (message?.action === "publicFiles" || message?.action === "publicSend") {
     const post = message.post;

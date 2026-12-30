@@ -1,5 +1,6 @@
 use super::*;
 mod paired;
+mod stream;
 mod youtube;
 use ranges::Span;
 use reqwest::Response;
@@ -272,6 +273,9 @@ impl Engine {
         }
     }
     fn transfer(&self, j: &Job) -> Result<()> {
+        if let Some(height) = j.stream_height {
+            return self.stream(j, height);
+        }
         if j.paired {
             return self.download_pair(j);
         }
@@ -573,7 +577,7 @@ impl Engine {
         let social = [".fbcdn.net", ".cdninstagram.com", ".googlevideo.com"]
             .iter()
             .any(|host| j.host.ends_with(host));
-        let video = (j.paired || social)
+        let video = (j.paired || social || j.stream_height.is_some())
             && j.name.to_ascii_lowercase().ends_with(".mp4")
             && j.expected.is_empty();
         let converted = if j.audio_only {
