@@ -40,8 +40,14 @@ class Page(HTMLParser):
 
 def check():
     site = ET.parse(ROOT / "sitemap.xml")
-    urls = {loc.text for loc in site.iterfind(".//{*}loc")}
-    assert urls == {BASE, BASE+"windows/", BASE+"android/"}
+    ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+    assert site.getroot().tag == ns + "urlset"
+    urls = [loc.text for loc in site.iterfind(f"{ns}url/{ns}loc")]
+    expected = [BASE, BASE+"windows/", BASE+"android/"]
+    assert sorted(urls) == sorted(expected), urls
+    # The plain-text fallback must list each canonical URL exactly once.
+    text_urls = (ROOT / "sitemap.txt").read_text(encoding="utf-8").splitlines()
+    assert sorted(text_urls) == sorted(urls), text_urls
     assert "Sitemap: "+BASE+"sitemap.xml" in (ROOT / "robots.txt").read_text()
     pages = {url: Page(ROOT / url[len(BASE):] / "index.html") for url in urls}
     for url, page in pages.items():
