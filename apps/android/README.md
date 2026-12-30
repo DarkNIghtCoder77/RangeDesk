@@ -1,6 +1,6 @@
 # RangeDesk for Android
 
-An open-source download manager for Android 11 and later. Version 0.1.4 supports 64-bit ARM phones and x86-64 Android devices. It includes a browser with player detection, HLS and DASH downloads, an Android share target, background transfers and an optional local archive for WhatsApp statuses.
+An open-source download manager for Android 11 and later. Version 0.1.5 supports 64-bit ARM phones and x86-64 Android devices. It includes a browser with player detection, HLS and DASH downloads, an Android share target, background transfers and an optional local archive for WhatsApp statuses.
 
 | Play a video | Choose quality | Download |
 | --- | --- | --- |
@@ -8,11 +8,27 @@ An open-source download manager for Android 11 and later. Version 0.1.4 supports
 
 ## Install and start
 
-1. [Download the signed APK](https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.13/RangeDesk-Android-0.1.4.apk) on your phone and open it in Files. If prompted, allow that source to install this APK. You can revoke that installation permission afterward.
+1. [Download the signed APK](https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/android-v0.1.5/RangeDesk-Android-0.1.5.apk) on your phone and open it in Files. If prompted, allow that source to install this APK. You can revoke that installation permission afterward.
 2. Open **RangeDesk**. Downloads work without All files access. Allow notifications if you want progress outside the app.
 3. In YouTube, Facebook, Instagram or Chrome, use **Share → RangeDesk → Start**. Choose an available quality or **Audio only** and press **Download**. This share action sends the link, without uploading the video or sending account cookies to a separate RangeDesk service.
 4. Alternatively, tap **Add URL**. RangeDesk reads copied web links when you open the dialog. Paste up to 64 different links together for a batch. The app selects the highest verified MP4 quality with audio for each supported public post.
 5. Files appear under **Downloads/RangeDesk**. Use the pause and resume controls on the list. Tap the row to open file details or remove a partial download. Clearing completed history leaves the downloaded file in place.
+
+## Select multiple files
+
+Long-press a row or thumbnail, then tap more items. **Select all** only includes the current filter. **Clear all**, the close button or Back cancels selection. Changing filters also clears it.
+
+| List | Available actions |
+| --- | --- |
+| Downloads | Share completed files together. **Delete** removes selected completed files from storage and cancels selected unfinished transfers. To remove only a history entry, open the completed row and use **Clear history**. |
+| Status | **Save to gallery** exports all selected photos and videos, reusing existing copies. **Share** gives the receiving app read access to the selected items. **Delete** removes only temporary copies. |
+| Saved | Share or delete the selected gallery copies. Deletion leaves WhatsApp files and temporary copies in place. |
+
+| Select downloads | Save multiple statuses | Manage gallery copies |
+| --- | --- | --- |
+| ![Select downloads](screenshots/0.1.5/downloads-select.png) | ![Save multiple statuses](screenshots/0.1.5/status-all.png) | ![Manage gallery copies](screenshots/0.1.5/saved-select.png) |
+
+Check the confirmation before deleting. A receiving app can keep its own copy of anything you share.
 
 ## Background downloads
 
@@ -63,6 +79,8 @@ The app checks only the two status folders below and their legacy equivalents un
 
 - `Android/media/com.whatsapp/WhatsApp/Media/.Statuses`
 - `Android/media/com.whatsapp.w4b/WhatsApp Business/Media/.Statuses`
+
+Open a preview to see the exact expiry date and time. Turning off auto-save stops new imports. Existing timers continue, even while auto-save is off. When you enable it again, only newly imported items get a fresh 30 days.
 
 The 30-day clock starts when RangeDesk first copies each file. The temporary file is private to the app and excluded from backups. Expired items are filtered from the archive. Cleanup runs on app resume and during a [periodic Android job](https://developer.android.com/reference/android/app/job/JobInfo.Builder#setPeriodic(long)) requested every 15 minutes. Android can defer the job, particularly while the app is force-stopped or the device is asleep. Physical deletion can therefore happen after the deadline. The job leaves WhatsApp originals and gallery exports untouched. An expired file fingerprint prevents duplicate import while its source remains unchanged.
 

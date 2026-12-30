@@ -13,15 +13,16 @@
 
 <p align="center">
   <a href="https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.13/RangeDesk-0.1.13-windows-x64-unsigned-setup.exe"><img width="236" height="62" src="docs/downloads/windows.svg" alt="Download the Windows x64 installer, 46.1 MiB"></a>
-  <a href="https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.13/RangeDesk-Android-0.1.4.apk"><img width="236" height="62" src="docs/downloads/android.svg" alt="Download the Android APK, 50.5 MiB"></a>
+  <a href="https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/android-v0.1.5/RangeDesk-Android-0.1.5.apk"><img width="236" height="62" src="docs/downloads/android.svg" alt="Download the Android APK, 50.5 MiB"></a>
   <br>
   <a href="https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.13/RangeDesk-0.1.13-windows-x64-portable.zip"><img width="236" height="62" src="docs/downloads/portable.svg" alt="Download the portable Windows x64 ZIP, 61.0 MiB"></a>
   <a href="https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.13/RangeDesk-0.1.13-chrome-extension.zip"><img width="236" height="62" src="docs/downloads/chrome.svg" alt="Download the Chrome extension ZIP, 29.8 KiB"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/DarkNIghtCoder77/RangeDesk/releases/tag/v0.1.13"><strong>Release v0.1.13</strong></a> ·
-  Windows &amp; Chrome 0.1.13 · Android 0.1.4 ·
-  <a href="https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.13/SHA256SUMS.txt">SHA-256 checksums</a>
+  <a href="https://github.com/DarkNIghtCoder77/RangeDesk/releases/tag/v0.1.13"><strong>Windows &amp; Chrome 0.1.13</strong></a> ·
+  <a href="https://github.com/DarkNIghtCoder77/RangeDesk/releases/tag/android-v0.1.5"><strong>Android 0.1.5</strong></a> ·
+  <a href="https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.13/SHA256SUMS.txt">Windows checksums</a> ·
+  <a href="https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/android-v0.1.5/SHA256SUMS.txt">Android checksum</a>
 </p>
 <p align="center">
   <a href="#get-started">Get started</a> ·
@@ -36,7 +37,7 @@
 | Download | Setup |
 | --- | --- |
 | [Windows installer](https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.13/RangeDesk-0.1.13-windows-x64-unsigned-setup.exe) | On Windows 10 or 11 x64, run the installer and open RangeDesk from Start. Both Windows editions include the Chrome extension. |
-| [Android APK](https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.13/RangeDesk-Android-0.1.4.apk) | On Android 11 or later (ARM64 or x86-64), open the signed APK in Files. If prompted, allow this source to install it. You can revoke that permission afterward. |
+| [Android APK](https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/android-v0.1.5/RangeDesk-Android-0.1.5.apk) | On Android 11 or later (ARM64 or x86-64), open the signed APK in Files. If prompted, allow this source to install it. You can revoke that permission afterward. |
 | [Portable Windows ZIP](https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.13/RangeDesk-0.1.13-windows-x64-portable.zip) | Choose **Extract All** and run `rangedesk.exe`. Keep the extracted files together. |
 | [Chrome extension ZIP](https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/v0.1.13/RangeDesk-0.1.13-chrome-extension.zip) | Requires the Windows app. Click **Add to Chrome** in RangeDesk. At `chrome://extensions`, enable **Developer mode** and **Load unpacked**. Select the bundled folder or the extracted ZIP folder containing `manifest.json`. |
 
@@ -63,7 +64,13 @@ The Windows builds are unsigned. [Verify the file checksum](docs/downloads/READM
 | --- | --- | --- | --- |
 | ![Android browser with a Download HLS button](apps/android/screenshots/0.1.4/hls.png) | ![Android quality menu up to 1080p](apps/android/screenshots/0.1.3/hls-quality.png) | ![Resumed Android transfer showing 4.19 MiB per second](apps/android/screenshots/0.1.4/resumed.png) | ![The completed 720p download on Android](apps/android/screenshots/0.1.4/finished.png) |
 
-**WhatsApp Status** · Optionally keep a private 30-day archive of statuses already viewed and stored on your device. Save a separate copy before it expires if you have permission to keep it. Only this feature needs **All files access**. Ordinary downloads work without it.
+**New in Android 0.1.5** · Long-press a download or status to select it. Tap more items or use **Select all** in the current filter. Share or delete the selection, or save multiple statuses to the gallery at once.
+
+| Select downloads | Save multiple statuses | Manage gallery copies |
+| --- | --- | --- |
+| ![Select downloads](apps/android/screenshots/0.1.5/downloads-select.png) | ![Save multiple statuses](apps/android/screenshots/0.1.5/status-all.png) | ![Manage gallery copies](apps/android/screenshots/0.1.5/saved-select.png) |
+
+**WhatsApp Status** · Optionally keep a private 30-day archive of statuses already viewed and stored on your device. Save a separate copy before it expires if you have permission to keep it. Turning off auto-save stops new imports. Existing timers keep counting down, and gallery copies have no expiry. Only this feature needs **All files access**. Ordinary downloads work without it.
 
 [Android installation and usage](apps/android/README.md) · [Status and privacy](apps/android/README.md#whatsapp-status) · [Emulator screenshots and playback tests](apps/android/TESTING.md)
 

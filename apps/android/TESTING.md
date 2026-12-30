@@ -1,3 +1,21 @@
+# Android 0.1.5 verification
+
+The signed APK ran on an Android 17 emulator using disposable test files. Two PNGs and one MP4 came from a local HTTP server. The Status tests used synthetic files in a WhatsApp status folder.
+
+- **Downloads** · Long-press selected a file. A second tap added another. A separate offline receiver opened both shared files and confirmed their SHA-256 values. Deleting them left the third download intact. Canceling a selected active 64 MiB test transfer left no completed file.
+- **Status and Saved** · Saving three items twice left three gallery files. The receiver read the two photos and video through Android's share sheet from both tabs with matching hashes. The Photos filter selected just the two photos. Deleting temporary copies left the original files and gallery copies untouched. Deleting gallery copies left the archive intact.
+- **Retention** · In a separate debug install, test records simulated different import dates without changing the device clock. Disabling auto-save left five timestamps unchanged and blocked a new import. After moving one photo and one video past 30 days, reopening the app removed both temporary files while auto-save was off. The other three deadlines, all six originals and all five gallery files were intact. Re-enabling imported only the new photo, with 30 days remaining. Android may defer the scheduled cleanup until the next permitted job or app open.
+
+| Confirm deletion | Share three files | Preview the deadline |
+| --- | --- | --- |
+| ![Confirm deletion](screenshots/0.1.5/downloads-confirm.png) | ![Share three files](screenshots/0.1.5/share.png) | ![Preview the deadline](screenshots/0.1.5/expiry.png) |
+
+| Auto-save off | Two items expired | Auto-save on again |
+| --- | --- | --- |
+| ![Auto-save off](screenshots/0.1.5/timers-off.png) | ![Two items expired](screenshots/0.1.5/after-expiration.png) | ![Auto-save on again](screenshots/0.1.5/timers-on.png) |
+
+All 19 JVM tests and 5 Python tests passed. Lint reported 0 errors and 30 warnings. The APK passed signature and alignment checks and uses the same signing certificate as 0.1.4. SHA-256 is `1334e59a2faa7971d2ab64ff5841205a248f81c5cf84e4e63a7decf66bf05e72`.
+
 # Android 0.1.4 verification
 
 The signed APK ran on the Android 17 Medium Phone emulator. The [hls.js player](screenshots/0.1.4/hls.png) exposed Apple's public HLS stream. After pressing Home the service remained active with a partial wake lock, including a ten-second screen-off interval. The [432p download](screenshots/0.1.4/completed.png) finished at 91.1 MB with the launcher still in front. The wake lock was released. FFmpeg decoded 17,999 frames and stereo AAC with a peak of −2.9 dB.

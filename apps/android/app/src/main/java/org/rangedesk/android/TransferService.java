@@ -96,6 +96,20 @@ public class TransferService extends Service {
         File f=folder(c,id);
         Vault.io.execute(()->{if(!current.equals(id))cleanup(f);});
     }
+    static boolean deleteSelected(Vault vault,String id,String expectedUri){
+        synchronized(gate){
+            try(Cursor c=vault.getReadableDatabase().rawQuery("SELECT state,uri FROM jobs WHERE id=?",new String[]{id})){
+                if(!c.moveToFirst()||!Objects.equals(expectedUri,c.getString(1)))return false;
+                if(!"completed".equals(c.getString(0))){
+                    remove(vault.context,id);
+                    return true;
+                }
+            }
+        }
+        // Completed rows never re-enter the queue. Keep them on a storage failure.
+        if(!vault.deletePublished(expectedUri))return false;
+        return vault.getWritableDatabase().delete("jobs","id=? AND state='completed' AND uri=?",new String[]{id,expectedUri})==1;
+    }
     @Override public void onCreate(){
         super.onCreate();
         vault=Vault.get(this);
@@ -181,8 +195,14 @@ public class TransferService extends Service {
                     }
                     Uri uri=vault.publish(result,m.name,d.type,false);
                     long n=result.length();
-                    vault.getWritableDatabase().execSQL("UPDATE jobs SET state='completed',done=?,total=?,uri=?,name=?,message=?,url='',audio='',page='' WHERE id=?",
-                            new Object[]{n,n,uri.toString(),m.name,d.meter.report(),id});
+                    // A user can cancel a large transfer while its MediaStore copy is being written.
+                    try{
+                        synchronized(gate){
+                            d.check();
+                            vault.getWritableDatabase().execSQL("UPDATE jobs SET state='completed',done=?,total=?,uri=?,name=?,message=?,url='',audio='',page='' WHERE id=?",
+                                    new Object[]{n,n,uri.toString(),m.name,d.meter.report(),id});
+                        }
+                    }catch(Exception e){vault.deletePublished(uri.toString());throw e;}
                     return;
                 }catch(Downloader.Expired e){
                     if(m.page.isEmpty()||attempt>=2)throw e;

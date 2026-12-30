@@ -65,6 +65,8 @@ abstract class Screen extends Activity {
                 Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setColor(color);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2);
                 p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeJoin(Paint.Join.ROUND);
                 switch(name){
+                    case "share" -> {c.drawCircle(5,12,3,p);c.drawCircle(18,5,3,p);c.drawCircle(18,19,3,p);c.drawLine(8,10.5f,15,6.5f,p);c.drawLine(8,13.5f,15,17.5f,p);}
+                    case "close" -> {c.drawLine(5,5,19,19,p);c.drawLine(19,5,5,19,p);}
                     case "trash" -> {c.drawLine(3,6,21,6,p);c.drawLine(9,3,15,3,p);c.drawRoundRect(6,6,18,21,2,2,p);c.drawLine(10,10,10,17,p);c.drawLine(14,10,14,17,p);}
                     case "alert" -> {c.drawCircle(12,12,9.5f,p);c.drawLine(12,7,12,13,p);c.drawPoint(12,17,p);}
                     case "quality" -> {c.drawRoundRect(2,4,22,18,3,3,p);c.drawLine(8,21,16,21,p);c.drawLine(10,8,15,11,p);c.drawLine(15,11,10,14,p);c.drawLine(10,8,10,14,p);}

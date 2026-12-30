@@ -23,6 +23,12 @@ import java.util.concurrent.*;
 public class MainActivity extends Screen {
     Vault vault;
     LinearLayout root,body,downloads;
+    final Selection selection=new Selection();
+    final LinkedHashMap<String,BatchActions.Entry> visibleFiles=new LinkedHashMap<>();
+    LinearLayout normalHeader,selectionHeader,nav,selectionActions,downloadActions,share;
+    TextView selectionCount,allButton;
+    boolean holdingRow;
+    Object selectionBack;
     final Handler ui=new Handler(Looper.getMainLooper());
     int tab,filter;
     boolean visible,asking,scanning;
@@ -47,12 +53,18 @@ public class MainActivity extends Screen {
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
         vault=Vault.get(this);StatusJob.schedule(this);
-        if(b!=null){tab=b.getInt("tab");asking=b.getBoolean("asking");}
+        if(b!=null){
+            tab=b.getInt("tab");asking=b.getBoolean("asking");filter=b.getInt("filter");
+            if(b.getStringArrayList("selection")!=null)selection.ids.addAll(b.getStringArrayList("selection"));
+        }
         if(TransferService.init(vault))TransferService.start(this);
         root=stack(false);mount(root);render();
         if(b==null)receive(getIntent());
     }
-    @Override protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putInt("tab",tab);b.putBoolean("asking",asking);}
+    @Override protected void onSaveInstanceState(Bundle b){
+        super.onSaveInstanceState(b);b.putInt("tab",tab);b.putBoolean("asking",asking);b.putInt("filter",filter);
+        if(selection.ids.size()<=1000)b.putStringArrayList("selection",new ArrayList<>(selection.ids));
+    }
     @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);receive(intent);}
     void receive(Intent i){
         if(Intent.ACTION_SEND.equals(i.getAction())){
@@ -83,12 +95,79 @@ public class MainActivity extends Screen {
     }
     @Override public void onPause(){super.onPause();visible=false;ui.removeCallbacks(tick);}
     @Override protected void onDestroy(){if(preview!=null)preview.dismiss();super.onDestroy();}
-    void show(int t){tab=t;filter=0;render();}
+    void show(int t){selection.ids.clear();tab=t;filter=0;render();}
+    // Android 11–12 call this method. API 33+ registers a predictive callback in updateSelection().
+    @android.annotation.SuppressLint("GestureBackNavigation")
+    @Override public void onBackPressed(){
+        if(selection.active())cancelSelection();else super.onBackPressed();
+    }
+    void cancelSelection(){selection.ids.clear();refreshSelection();}
+    void toggleSelection(String id){
+        selection.toggle(id);refreshSelection();
+    }
+    void refreshSelection(){
+        if(tab==0){lastRender="";drawJobs();}
+        else if(tab==1||tab==2)loadItems();
+    }
+    LinearLayout batchButton(String glyph,String name,int color,BatchActions.Action action){
+        LinearLayout button=stack(false);button.setGravity(Gravity.CENTER);pad(button,1,7);
+        button.addView(icon(glyph,color,null,null),box(26,26,0));gap(button,4);
+        TextView caption=label(name,13,color,true);caption.setGravity(Gravity.CENTER);button.addView(caption);
+        button.setOnClickListener(v->new BatchActions(this).start(action));
+        return button;
+    }
+    void selectionControls(){
+        selectionHeader=stack(true);
+        selectionHeader.addView(icon("close",INK,"Cancel selection",v->cancelSelection()));
+        gap(selectionHeader,6);selectionCount=label("",21,INK,true);grow(selectionHeader,selectionCount);
+        selectionCount.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        allButton=label("Select all",15,BLUE,true);pad(allButton,12,10);allButton.setBackground(round(SKY,22,0));
+        allButton.setOnClickListener(v->{
+            if(selection.ids.size()==visibleFiles.size())selection.ids.clear();
+            else selection.selectAll(visibleFiles.keySet());
+            refreshSelection();
+        });
+        selectionHeader.addView(allButton);selectionHeader.setVisibility(View.GONE);
+        body.addView(selectionHeader);
+        selectionActions=stack(true);pad(selectionActions,8,6);
+        if(tab==1)grow(selectionActions,batchButton("down","Save to gallery",BLUE,BatchActions.Action.SAVE));
+        share=batchButton("share","Share",BLUE,BatchActions.Action.SHARE);grow(selectionActions,share);
+        grow(selectionActions,batchButton("trash","Delete",0xffba3040,BatchActions.Action.DELETE));
+    }
+    void updateSelection(){
+        selection.retain(visibleFiles.keySet());
+        boolean active=selection.active();
+        if(Build.VERSION.SDK_INT>=33){
+            if(active&&selectionBack==null){
+                android.window.OnBackInvokedCallback callback=this::cancelSelection;
+                getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,callback);
+                selectionBack=callback;
+            }else if(!active&&selectionBack!=null){
+                getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback((android.window.OnBackInvokedCallback)selectionBack);
+                selectionBack=null;
+            }
+        }
+        normalHeader.setVisibility(active?View.GONE:View.VISIBLE);
+        selectionHeader.setVisibility(active?View.VISIBLE:View.GONE);
+        selectionActions.setVisibility(active?View.VISIBLE:View.GONE);
+        nav.setVisibility(active?View.GONE:View.VISIBLE);
+        if(downloadActions!=null)downloadActions.setVisibility(active?View.GONE:View.VISIBLE);
+        if(!active)return;
+        String title=selection.ids.size()+" selected";
+        if(!title.contentEquals(selectionCount.getText()))selectionCount.setText(title);
+        allButton.setText(selection.ids.size()==visibleFiles.size()?"Clear all":"Select all");
+        boolean canShare=true;
+        for(String id:selection.ids)if(!visibleFiles.get(id).shareable()){canShare=false;break;}
+        share.setEnabled(canShare);share.setAlpha(canShare?1f:.38f);
+        share.setContentDescription(canShare?"Share":"Share requires completed downloads");
+    }
     void render(){
         root.removeAllViews();body=stack(false);body.setGravity(Gravity.TOP);
         body.setPadding(dp(16),dp(12),dp(16),0);grow(root,body);
+        nav=stack(true);downloadActions=null;holdingRow=false;visibleFiles.clear();
+        selectionControls();
         if(tab==0)home();else if(tab==3)settings();else status();
-        rule(root);LinearLayout nav=stack(true);pad(nav,6,7);root.addView(nav);
+        rule(root);pad(nav,6,7);root.addView(nav);root.addView(selectionActions);updateSelection();
         String[] names={"Downloads","Status","Saved","Settings"};
         String[] icons={"down","status","saved","settings"};
         for(int n=0;n<4;n++){
@@ -102,6 +181,7 @@ public class MainActivity extends Screen {
     }
     void header(String icon,String title,String action,String desc,View.OnClickListener tap){
         LinearLayout l=stack(true);
+        normalHeader=l;
         if(tab==0){
             ImageView logo=new ImageView(this);logo.setImageResource(R.drawable.brand);l.addView(logo,box(37,37,0));
         }else l.addView(icon(icon,tab==1?GREEN:BLUE,null,null),box(30,38,0));
@@ -116,7 +196,7 @@ public class MainActivity extends Screen {
             TextView chip=label(names[i],14,i==filter?WHITE:INK,i==filter);
             chip.setGravity(Gravity.CENTER);pad(chip,1,10);
             chip.setBackground(round(i==filter?BLUE:CLOUD,32,i==filter?0:LINE));
-            chip.setOnClickListener(v->{filter=idx;render();});
+            chip.setOnClickListener(v->{if(filter!=idx){selection.ids.clear();filter=idx;render();}});
             if(i>0)gap(l,7);l.addView(chip,box(0,39,i==2&&tab==0?1.32f:1f));
         }
         body.addView(l);gap(body,16);
@@ -131,15 +211,27 @@ public class MainActivity extends Screen {
     void home(){
         header("","RangeDesk","globe","Open browser",v->browser());
         body.addView(label("Downloads",33,INK,true));gap(body,16);chips("All","Active","Completed");
-        ScrollView scroll=new ScrollView(this);downloads=stack(false);scroll.addView(downloads);grow(body,scroll);
+        ScrollView scroll=new ScrollView(this){
+            @Override public boolean dispatchTouchEvent(MotionEvent event){
+                // Preserve the pressed row across progress updates without consuming accessibility clicks.
+                int type=event.getActionMasked();
+                if(type==MotionEvent.ACTION_DOWN)holdingRow=true;
+                if(type==MotionEvent.ACTION_CANCEL||type==MotionEvent.ACTION_UP)holdingRow=false;
+                return super.dispatchTouchEvent(event);
+            }
+        };
+        downloads=stack(false);scroll.addView(downloads);grow(body,scroll);
         drawJobs();
         LinearLayout actions=stack(true);pad(actions,2,14);
+        downloadActions=actions;
         TextView open=label("Open browser",15,BLUE,true);pad(open,6,12);open.setOnClickListener(v->browser());grow(actions,open);
         TextView add=button("＋  Add URL",v->add(null));add.setBackground(round(BLUE,29,0));add.setElevation(dp(3));
         actions.addView(add);body.addView(actions);
     }
     String lastRender="";
     void drawJobs(){
+        if(holdingRow)return;
+        visibleFiles.clear();
         LinearLayout all=stack(false);
         StringBuilder fingerprint=new StringBuilder();
         boolean completeHeading=false;
@@ -149,6 +241,8 @@ public class MainActivity extends Screen {
                 long done=c.getLong(3),total=c.getLong(4);
                 boolean complete=state.equals("completed"),active=state.equals("active"),waiting=state.equals("queued");
                 if((filter==2&&!complete)||(filter==1&&complete))continue;
+                visibleFiles.put(id,new BatchActions.Entry(id,complete?uri:null));
+                boolean marked=selection.ids.contains(id);
                 Downloader d=id.equals(TransferService.current)?TransferService.running:null;
                 if(d!=null&&active){done=d.done.get();total=d.total;}
                 fingerprint.append(id).append(state).append(done).append(total).append(TransferService.speed).append(d==null?-1:d.parts);
@@ -157,8 +251,10 @@ public class MainActivity extends Screen {
                 if(complete&&!completeHeading&&filter==0){
                     gap(all,10);all.addView(label("Completed",22,INK,true));gap(all,6);completeHeading=true;
                 }
-                LinearLayout l=stack(true);pad(l,active?12:4,15);
-                if(active)l.setBackground(round(SKY,18,0));
+                LinearLayout l=stack(true);pad(l,active||selection.active()?12:4,15);
+                if(marked)l.setBackground(round(SKY,18,BLUE));
+                else if(active)l.setBackground(round(selection.active()?CLOUD:SKY,18,0));
+                l.setSelected(marked);
                 String ext=name.contains(".")?name.substring(name.lastIndexOf('.')+1).toUpperCase(Locale.ROOT):"FILE";
                 int tint=switch(ext){case "MP4","MKV","WEBM"->BLUE;case "ZIP","RAR","7Z"->0xffbe6800;case "PDF"->0xffcb313b;default->0xff6751bd;};
                 TextView file=label(ext.length()<=4?ext:"FILE",12,tint,true);file.setGravity(Gravity.CENTER);
@@ -185,9 +281,18 @@ public class MainActivity extends Screen {
                 View action=icon(complete?"check":active||waiting?"pause":"play",complete?GREEN:BLUE,complete?"Open":active||waiting?"Pause":"Resume",v->{
                     if(complete)open(uri);else{TransferService.toggle(this,id,!active&&!waiting);drawJobs();}
                 });
-                action.setBackground(round(WHITE,28,complete?0:LINE));l.addView(action,box(42,42,0));
+                if(selection.active()){
+                    action=icon("check",WHITE,null,null);
+                    action.setBackground(round(marked?BLUE:WHITE,20,marked?0:0xffafbed4));
+                    l.addView(action,box(28,28,0));
+                    l.setStateDescription(marked?"Selected":"Not selected");
+                }else{
+                    action.setBackground(round(WHITE,28,complete?0:LINE));l.addView(action,box(42,42,0));
+                }
                 String detail=summary+(active&&d!=null&&d.freshOnly?"\nThis server cannot verify partial files. Resuming will restart this track.":"");
+                l.setOnLongClickListener(v->{holdingRow=false;toggleSelection(id);return true;});
                 l.setOnClickListener(v->{
+                    if(selection.active()){toggleSelection(id);return;}
                     Modal dialog=modal(complete?"check":"down",complete?"Download complete":"Download details");
                     dialog.add(label(name,17,INK,true)).space(8).text((quality.isEmpty()?"":quality+"   ·   ")+detail+(complete?"\nDownloads/RangeDesk":""))
                         .danger(complete?"Clear history":"Remove download",()->{
@@ -199,9 +304,12 @@ public class MainActivity extends Screen {
                     else dialog.confirm(active||waiting?"Pause":"Resume",()->{TransferService.toggle(this,id,!active&&!waiting);drawJobs();});
                     dialog.open();
                 });
-                all.addView(l);if(!active)rule(all);else gap(all,6);
+                all.addView(l);if(!active&&!selection.active())rule(all);else gap(all,6);
             }
         }
+        boolean selecting=selection.active();
+        updateSelection();
+        if(selecting&&!selection.active()){lastRender="";drawJobs();return;}
         if(lastRender.equals(fingerprint.toString())&&downloads.getChildCount()>0)return;
         lastRender=fingerprint.toString();
         downloads.removeAllViews();
@@ -385,7 +493,11 @@ public class MainActivity extends Screen {
         }
     }
     void auto(boolean on){
-        if(!on){vault.prefs.edit().putBoolean("auto",false).apply();render();return;}
+        if(!on){
+            vault.prefs.edit().putBoolean("auto",false).apply();
+            toast("Auto-save off. Existing statuses keep their original expiry dates.");
+            render();return;
+        }
         LinearLayout retention=stack(true);pad(retention,12,12);retention.setBackground(round(MINT,16,0));
         retention.addView(icon("time",GREEN,null,null),box(26,26,0));gap(retention,10);
         grow(retention,label("30 days on this device",15,GREEN,true));
@@ -401,7 +513,7 @@ public class MainActivity extends Screen {
         LinearLayout row=stack(true);row.setBackground(round(enabled?MINT:CLOUD,16,0));pad(row,12,12);
         row.addView(icon("time",enabled?GREEN:INK,null,null),box(30,32,0));gap(row,10);
         LinearLayout info=stack(false);info.addView(label("Auto-save for 30 days",16,INK,true));gap(info,3);
-        info.addView(label(enabled?"Only on this device":"Tap to enable for WhatsApp",13,GRAY,false));grow(row,info);
+        info.addView(label(enabled?"Only on this device":"New imports off · Existing timers continue",13,GRAY,false));grow(row,info);
         Switch sw=new Switch(this);sw.setContentDescription("Auto-save for 30 days");sw.setChecked(enabled);sw.setClickable(false);sw.setFocusable(false);
         sw.setThumbTintList(ColorStateList.valueOf(WHITE));sw.setTrackTintList(ColorStateList.valueOf(enabled?GREEN:0xff939eae));
         row.addView(sw);row.setOnClickListener(v->auto(!enabled));return row;
@@ -428,7 +540,7 @@ public class MainActivity extends Screen {
         clear.setOnClickListener(v->modal("trash","Clear website data?").text("This will sign you out of sites in RangeDesk’s built-in browser.")
             .secondary("Cancel").confirm("Clear data",()->{android.webkit.CookieManager.getInstance().removeAllCookies(null);android.webkit.WebStorage.getInstance().deleteAllData();
                 android.webkit.WebView web=new android.webkit.WebView(this);web.clearCache(true);web.destroy();toast("Website data cleared");}).open());
-        gap(list,10);list.addView(label("RangeDesk for Android   ·   0.1.4",14,GRAY,false));
+        gap(list,10);list.addView(label("RangeDesk for Android   ·   0.1.5",14,GRAY,false));
     }
     void scan(boolean report){
         if(scanning)return;
@@ -464,14 +576,30 @@ public class MainActivity extends Screen {
                 TextView desc=label((item.video()?"▷   ":"")+(saved?"Saved":item.countdown()),14,WHITE,true);pad(desc,12,12);
                 desc.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0x00000000,0xbb000000}));
                 card.addView(desc,new FrameLayout.LayoutParams(W,H,Gravity.BOTTOM));
+                if(selection.active()){
+                    boolean marked=selection.ids.contains(item.id);
+                    if(marked)card.setForeground(round(0x28114feb,15,BLUE));
+                    View check=icon("check",WHITE,null,null);
+                    check.setBackground(round(marked?BLUE:WHITE,16,WHITE));
+                    FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(dp(28),dp(28),Gravity.TOP|Gravity.END);
+                    lp.topMargin=dp(10);lp.setMarginEnd(dp(10));card.addView(check,lp);
+                    card.setStateDescription(marked?"Selected":"Not selected");
+                }
+                card.setContentDescription((item.video()?"Video":"Photo")+" "+(n+1)+", "+(saved?"Saved":item.countdown()));
                 return card;
             }
         });
-        grid.setOnItemClickListener((parent,v,n,id)->view(items.get(n),saved));
+        grid.setOnItemLongClickListener((parent,v,n,id)->{toggleSelection(items.get(n).id);return true;});
+        grid.setOnItemClickListener((parent,v,n,id)->{
+            if(selection.active())toggleSelection(items.get(n).id);else view(items.get(n),saved);
+        });
         loadItems();
     }
     void loadItems(){
         items=vault.items(tab==2);if(filter>0)items.removeIf(i->i.video()!=(filter==2));
+        visibleFiles.clear();
+        for(Vault.Item item:items)visibleFiles.put(item.id,new BatchActions.Entry(item,tab==2));
+        updateSelection();
         ((BaseAdapter)grid.getAdapter()).notifyDataSetChanged();
     }
 
@@ -530,7 +658,9 @@ public class MainActivity extends Screen {
         }
         LinearLayout sheet=stack(false);sheet.setBackground(round(WHITE,24,0));pad(sheet,20,20);
         sheet.addView(label(saved?"Saved to gallery":item.countdown(),24,INK,true));gap(sheet,6);
-        sheet.addView(label(saved?"This copy has no expiry date.":"Save a copy before it expires.",16,GRAY,false));gap(sheet,20);
+        String expiry=saved?"This copy has no expiry date.":"Expires "+java.text.DateFormat.getDateTimeInstance(
+                java.text.DateFormat.MEDIUM,java.text.DateFormat.SHORT).format(new Date(cutoff))+"\nSave a copy before it expires.";
+        sheet.addView(label(expiry,16,GRAY,false));gap(sheet,20);
         sheet.addView(button(saved?"Open in gallery":"↓   Save to gallery",v->{
             if(saved){open(item.saved);return;}
             v.setEnabled(false);

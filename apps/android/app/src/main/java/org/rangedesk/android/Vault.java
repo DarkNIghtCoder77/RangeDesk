@@ -109,15 +109,41 @@ final class Vault extends SQLiteOpenHelper {
             }
         }
     }
-    void discard(String id){
-        if(!id.matches("[a-zA-Z0-9_-]{43}"))return;
+    boolean discard(String id){
+        if(!id.matches("[a-zA-Z0-9_-]{43}"))return false;
         File f=new File(archive,id);
         if(!f.exists() || f.delete()){
             // A fingerprint prevents an old source from being imported for another 30 days.
             getWritableDatabase().execSQL("UPDATE status SET expired=1,name=CASE WHEN exported IS NULL THEN '' ELSE name END WHERE id=?",new Object[]{id});
+            return true;
+        }
+        return false;
+    }
+    boolean removeExport(Item item){
+        if(item.saved==null)return false;
+        try(Cursor c=getReadableDatabase().rawQuery("SELECT 1 FROM status WHERE id=? AND exported=?",new String[]{item.id,item.saved})){
+            if(!c.moveToFirst())return false;
+        }
+        if(!deletePublished(item.saved))return false;
+        getWritableDatabase().execSQL("UPDATE status SET exported=NULL,name=CASE WHEN expired=1 THEN '' ELSE name END WHERE id=? AND exported=?",
+                new Object[]{item.id,item.saved});
+        return true;
+    }
+    boolean deletePublished(String value){
+        if(value==null)return false;
+        Uri uri=Uri.parse(value);
+        if(!"content".equals(uri.getScheme())||!MediaStore.AUTHORITY.equals(uri.getAuthority())||
+                uri.getQuery()!=null||uri.getPath()==null||
+                !uri.getPath().matches("/external(?:_primary)?/(?:downloads|images/media|video/media)/[0-9]+"))return false;
+        ContentResolver resolver=context.getContentResolver();
+        if(resolver.delete(uri,null,null)==1)return true;
+        // An external file manager may already have removed this item.
+        try(Cursor c=resolver.query(uri,new String[]{MediaStore.MediaColumns._ID},null,null,null)){
+            return c!=null&&!c.moveToFirst();
         }
     }
     String scan(){
+        // Turning off auto-save stops imports only. Each existing item still expires at created + TTL.
         clean();
         if(!auto())return "Auto-save is off";
         if(!permitted())return "Allow file access to check WhatsApp";
