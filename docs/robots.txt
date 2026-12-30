@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /RangeDesk/
+Sitemap: https://darknightcoder77.github.io/RangeDesk/sitemap.xml

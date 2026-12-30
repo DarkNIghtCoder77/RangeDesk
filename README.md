@@ -25,6 +25,7 @@
   <a href="https://github.com/DarkNIghtCoder77/RangeDesk/releases/download/android-v0.1.5/SHA256SUMS.txt">Android checksum</a>
 </p>
 <p align="center">
+  <a href="https://darknightcoder77.github.io/RangeDesk/"><strong>RangeDesk website</strong></a> ·
   <a href="#get-started">Get started</a> ·
   <a href="#windows-and-chrome">Windows and Chrome</a> ·
   <a href="#android">Android</a> ·

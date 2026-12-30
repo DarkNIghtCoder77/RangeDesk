@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="windows" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M1 4.1 10 3v8.3H1zm10.1-1.3L23 1.1v10.2H11.1zM1 12.5h9V21l-9-1.2zm10.1 0H23V23l-11.9-1.8z"/></symbol>
+  <symbol id="android" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><path fill-rule="evenodd" d="M5.2 9a6.8 6.8 0 0 1 13.6 0ZM8.4 6.3a.78.78 0 1 0 1.56 0 .78.78 0 1 0-1.56 0Zm5.64 0a.78.78 0 1 0 1.56 0 .78.78 0 1 0-1.56 0Z"/><path d="M5.2 10h13.6v8a1 1 0 0 1-1 1H6.2a1 1 0 0 1-1-1Z"/></g><path d="m6.9.7 2 3m8.2-3-2 3" stroke-width="1"/><path stroke-width="2.7" d="M2.8 11.2v5.3m18.4-5.3v5.3M9 18v4m6-4v4"/></symbol>
+  <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .5A11.8 11.8 0 0 0 8.3 23.48c.59.1.81-.25.81-.57v-2.22c-3.28.71-3.97-1.39-3.97-1.39-.54-1.36-1.31-1.72-1.31-1.72-1.07-.73.08-.72.08-.72 1.18.08 1.81 1.21 1.81 1.21 1.05 1.81 2.76 1.29 3.43.99.1-.76.41-1.29.75-1.58-2.62-.3-5.38-1.31-5.38-5.83 0-1.29.46-2.35 1.21-3.17-.12-.3-.52-1.5.12-3.13 0 0 .99-.32 3.25 1.21a11.2 11.2 0 0 1 5.9 0c2.26-1.53 3.25-1.21 3.25-1.21.64 1.63.24 2.83.12 3.13.75.82 1.21 1.88 1.21 3.17 0 4.53-2.76 5.53-5.39 5.82.42.37.8 1.08.8 2.19v3.25c0 .32.21.68.81.57A11.8 11.8 0 0 0 12 .5Z"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7Zm-10 10 10 5 10-5M2 17l10 5 10-5"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path d="M9.5 9v6m5-6v6" stroke-width="2.3"/></symbol>
+  <symbol id="video" viewBox="0 0 24 24"><rect x="1.6" y="4" width="20.8" height="16" rx="3.3"/><path d="m10 9 5 3-5 3Z"/></symbol>
+  <symbol id="cloud" viewBox="0 0 24 24"><path d="M7 18H6a5 5 0 1 1 .35-10 6.3 6.3 0 0 1 12.4 1A4.55 4.55 0 0 1 18 18h-1M12 12v10m-4-4 4 4 4-4"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 2v14m-6-6 6 6 6-6M4 21h16"/></symbol>
+  <symbol id="tick" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10" stroke-width="2.6"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="m6 4 13 8-13 8Z"/></symbol>
+  <symbol id="disc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M2 19V5h8l2 3h10v11H2Zm0-9h19"/></symbol>
+  <symbol id="image" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="m2 16 5-5 5 5 4-4 6 6"/><circle cx="15" cy="8" r="1"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-7 7m-3 9H4v-6m0 6 7-7"/></symbol>
+</svg>

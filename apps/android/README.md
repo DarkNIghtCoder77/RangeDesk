@@ -1,5 +1,7 @@
 # RangeDesk for Android
 
+[Android download and installation guide](https://darknightcoder77.github.io/RangeDesk/android/) · [RangeDesk website](https://darknightcoder77.github.io/RangeDesk/)
+
 An open-source download manager for Android 11 and later. Version 0.1.5 supports 64-bit ARM phones and x86-64 Android devices. It includes a browser with player detection, HLS and DASH downloads, an Android share target, background transfers and an optional local archive for WhatsApp statuses.
 
 | Play a video | Choose quality | Download |
